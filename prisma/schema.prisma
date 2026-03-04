@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ── Users ──
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  // Relations
+  ownedWorkspaces   Workspace[]           @relation("WorkspaceOwner")
+  memberships       WorkspaceMember[]
+  createdTasks      Task[]                @relation("TaskCreator")
+  assignments       TaskAssignment[]
+  auditLogs         AuditLog[]
+  assignedBy        AssignmentFrequency[] @relation("Assigner")
+  assignedTo        AssignmentFrequency[] @relation("Assignee")
+}
+
+// ── Workspaces / Teams ──
+model Workspace {
+  id        String   @id @default(cuid())
+  name      String
+  ownerId   String
+  createdAt DateTime @default(now())
+
+  // Relations
+  owner               User                  @relation("WorkspaceOwner", fields: [ownerId], references: [id])
+  members             WorkspaceMember[]
+  tasks               Task[]
+  assignmentFrequency AssignmentFrequency[]
+}
+
+// ── Workspace Membership (RBAC) ──
+enum WorkspaceRole {
+  ADMIN
+  MEMBER
+}
+
+enum MemberStatus {
+  PENDING
+  ACCEPTED
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  userId      String
+  workspaceId String
+  role        WorkspaceRole @default(MEMBER)
+  status      MemberStatus  @default(PENDING)
+  joinedAt    DateTime      @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+}
+
+// ── Tasks ──
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum TaskVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+model Task {
+  id           String         @id @default(cuid())
+  title        String
+  description  String?
+  status       TaskStatus     @default(TODO)
+  visibility   TaskVisibility @default(PUBLIC)
+  dateAssigned DateTime       @default(now())
+  dateModified DateTime       @updatedAt
+  dateFinished DateTime?
+  deletedAt    DateTime?
+
+  // Self-referencing for subtasks
+  parentId String?
+  parent   Task?   @relation("SubTasks", fields: [parentId], references: [id])
+  subtasks Task[]  @relation("SubTasks")
+
+  // Workspace & Creator
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  creatorId   String
+  creator     User      @relation("TaskCreator", fields: [creatorId], references: [id])
+
+  // Many-to-many assignments
+  assignments TaskAssignment[]
+  auditLogs   AuditLog[]
+}
+
+// ── Task Assignment (many-to-many) ──
+model TaskAssignment {
+  id     String @id @default(cuid())
+  taskId String
+  userId String
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, userId])
+}
+
+// ── Audit Log ──
+enum AuditAction {
+  CREATED
+  MODIFIED
+  DELETED
+}
+
+model AuditLog {
+  id        String      @id @default(cuid())
+  action    AuditAction
+  entity    String      // e.g. "Task", "Workspace"
+  entityId  String
+  details   String?     // JSON string with change details
+  createdAt DateTime    @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+  taskId String?
+  task   Task?  @relation(fields: [taskId], references: [id])
+}
+
+// ── Assignment Frequency (Smart Suggest) ──
+model AssignmentFrequency {
+  id             String   @id @default(cuid())
+  assignerId     String
+  assigneeId     String
+  workspaceId    String
+  count          Int      @default(1)
+  lastAssignedAt DateTime @default(now())
+
+  assigner  User      @relation("Assigner", fields: [assignerId], references: [id])
+  assignee  User      @relation("Assignee", fields: [assigneeId], references: [id])
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([assignerId, assigneeId, workspaceId])
+}
