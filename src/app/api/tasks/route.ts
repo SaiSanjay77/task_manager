@@ -16,6 +16,9 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const workspaceId = searchParams.get("workspaceId");
+    const statusFilter = searchParams.get("status"); // comma-separated: "TODO,IN_PROGRESS" or "DONE"
+    const dateFrom = searchParams.get("dateFrom");
+    const dateTo = searchParams.get("dateTo");
 
     if (!workspaceId) {
         return NextResponse.json(
@@ -41,12 +44,33 @@ export async function GET(request: Request) {
     const isAdmin = membership.role === "ADMIN";
     const visibilityFilter = getTaskVisibilityFilter(session.user.id, isAdmin);
 
+    // Build status filter
+    const statusWhere: Record<string, unknown> = {};
+    if (statusFilter) {
+        const statuses = statusFilter.split(",").map((s) => s.trim());
+        statusWhere.status = { in: statuses };
+    }
+
+    // Build date filter (for history)
+    const dateWhere: Record<string, unknown> = {};
+    if (dateFrom || dateTo) {
+        dateWhere.dateFinished = {};
+        if (dateFrom)
+            (dateWhere.dateFinished as Record<string, unknown>).gte =
+                new Date(dateFrom);
+        if (dateTo)
+            (dateWhere.dateFinished as Record<string, unknown>).lte =
+                new Date(dateTo);
+    }
+
     // Fetch tasks with subtasks
     const tasks = await prisma.task.findMany({
         where: {
             workspaceId,
             deletedAt: null,
             ...visibilityFilter,
+            ...statusWhere,
+            ...dateWhere,
         },
         include: {
             creator: { select: { id: true, username: true, email: true } },

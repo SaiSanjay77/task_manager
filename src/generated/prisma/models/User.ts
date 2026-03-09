@@ -190,6 +190,8 @@ export type UserWhereInput = {
   auditLogs?: Prisma.AuditLogListRelationFilter
   assignedBy?: Prisma.AssignmentFrequencyListRelationFilter
   assignedTo?: Prisma.AssignmentFrequencyListRelationFilter
+  sentInvitations?: Prisma.InvitationListRelationFilter
+  receivedInvitations?: Prisma.InvitationListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -206,6 +208,8 @@ export type UserOrderByWithRelationInput = {
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   assignedBy?: Prisma.AssignmentFrequencyOrderByRelationAggregateInput
   assignedTo?: Prisma.AssignmentFrequencyOrderByRelationAggregateInput
+  sentInvitations?: Prisma.InvitationOrderByRelationAggregateInput
+  receivedInvitations?: Prisma.InvitationOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -225,6 +229,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   auditLogs?: Prisma.AuditLogListRelationFilter
   assignedBy?: Prisma.AssignmentFrequencyListRelationFilter
   assignedTo?: Prisma.AssignmentFrequencyListRelationFilter
+  sentInvitations?: Prisma.InvitationListRelationFilter
+  receivedInvitations?: Prisma.InvitationListRelationFilter
 }, "id" | "email" | "username">
 
 export type UserOrderByWithAggregationInput = {
@@ -263,6 +269,8 @@ export type UserCreateInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
   assignedBy?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssignerInput
   assignedTo?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInviteeInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -279,6 +287,8 @@ export type UserUncheckedCreateInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssignerInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviteeInput
 }
 
 export type UserUpdateInput = {
@@ -295,6 +305,8 @@ export type UserUpdateInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUpdateManyWithoutAssignerNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -311,6 +323,8 @@ export type UserUncheckedUpdateInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssignerNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -405,6 +419,34 @@ export type UserUpdateOneRequiredWithoutMembershipsNestedInput = {
   upsert?: Prisma.UserUpsertWithoutMembershipsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMembershipsInput, Prisma.UserUpdateWithoutMembershipsInput>, Prisma.UserUncheckedUpdateWithoutMembershipsInput>
+}
+
+export type UserCreateNestedOneWithoutSentInvitationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSentInvitationsInput, Prisma.UserUncheckedCreateWithoutSentInvitationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSentInvitationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutReceivedInvitationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReceivedInvitationsInput, Prisma.UserUncheckedCreateWithoutReceivedInvitationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReceivedInvitationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSentInvitationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSentInvitationsInput, Prisma.UserUncheckedCreateWithoutSentInvitationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSentInvitationsInput
+  upsert?: Prisma.UserUpsertWithoutSentInvitationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSentInvitationsInput, Prisma.UserUpdateWithoutSentInvitationsInput>, Prisma.UserUncheckedUpdateWithoutSentInvitationsInput>
+}
+
+export type UserUpdateOneRequiredWithoutReceivedInvitationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReceivedInvitationsInput, Prisma.UserUncheckedCreateWithoutReceivedInvitationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReceivedInvitationsInput
+  upsert?: Prisma.UserUpsertWithoutReceivedInvitationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReceivedInvitationsInput, Prisma.UserUpdateWithoutReceivedInvitationsInput>, Prisma.UserUncheckedUpdateWithoutReceivedInvitationsInput>
 }
 
 export type UserCreateNestedOneWithoutCreatedTasksInput = {
@@ -508,6 +550,8 @@ export type UserCreateWithoutOwnedWorkspacesInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
   assignedBy?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssignerInput
   assignedTo?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInviteeInput
 }
 
 export type UserUncheckedCreateWithoutOwnedWorkspacesInput = {
@@ -523,6 +567,8 @@ export type UserUncheckedCreateWithoutOwnedWorkspacesInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssignerInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviteeInput
 }
 
 export type UserCreateOrConnectWithoutOwnedWorkspacesInput = {
@@ -554,6 +600,8 @@ export type UserUpdateWithoutOwnedWorkspacesInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUpdateManyWithoutAssignerNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedWorkspacesInput = {
@@ -569,6 +617,8 @@ export type UserUncheckedUpdateWithoutOwnedWorkspacesInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssignerNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserCreateWithoutMembershipsInput = {
@@ -584,6 +634,8 @@ export type UserCreateWithoutMembershipsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
   assignedBy?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssignerInput
   assignedTo?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInviteeInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -599,6 +651,8 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssignerInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviteeInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -630,6 +684,8 @@ export type UserUpdateWithoutMembershipsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUpdateManyWithoutAssignerNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -645,6 +701,176 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssignerNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviteeNestedInput
+}
+
+export type UserCreateWithoutSentInvitationsInput = {
+  id?: string
+  email: string
+  username: string
+  passwordHash: string
+  createdAt?: Date | string
+  ownedWorkspaces?: Prisma.WorkspaceCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.WorkspaceMemberCreateNestedManyWithoutUserInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssignedUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssignedUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  assignedBy?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssignerInput
+  assignedTo?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssigneeInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInviteeInput
+}
+
+export type UserUncheckedCreateWithoutSentInvitationsInput = {
+  id?: string
+  email: string
+  username: string
+  passwordHash: string
+  createdAt?: Date | string
+  ownedWorkspaces?: Prisma.WorkspaceUncheckedCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.WorkspaceMemberUncheckedCreateNestedManyWithoutUserInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssignedUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssignedUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  assignedBy?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssignerInput
+  assignedTo?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssigneeInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviteeInput
+}
+
+export type UserCreateOrConnectWithoutSentInvitationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSentInvitationsInput, Prisma.UserUncheckedCreateWithoutSentInvitationsInput>
+}
+
+export type UserCreateWithoutReceivedInvitationsInput = {
+  id?: string
+  email: string
+  username: string
+  passwordHash: string
+  createdAt?: Date | string
+  ownedWorkspaces?: Prisma.WorkspaceCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.WorkspaceMemberCreateNestedManyWithoutUserInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssignedUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssignedUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  assignedBy?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssignerInput
+  assignedTo?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInviterInput
+}
+
+export type UserUncheckedCreateWithoutReceivedInvitationsInput = {
+  id?: string
+  email: string
+  username: string
+  passwordHash: string
+  createdAt?: Date | string
+  ownedWorkspaces?: Prisma.WorkspaceUncheckedCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.WorkspaceMemberUncheckedCreateNestedManyWithoutUserInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssignedUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssignedUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  assignedBy?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssignerInput
+  assignedTo?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviterInput
+}
+
+export type UserCreateOrConnectWithoutReceivedInvitationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReceivedInvitationsInput, Prisma.UserUncheckedCreateWithoutReceivedInvitationsInput>
+}
+
+export type UserUpsertWithoutSentInvitationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSentInvitationsInput, Prisma.UserUncheckedUpdateWithoutSentInvitationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSentInvitationsInput, Prisma.UserUncheckedCreateWithoutSentInvitationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSentInvitationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSentInvitationsInput, Prisma.UserUncheckedUpdateWithoutSentInvitationsInput>
+}
+
+export type UserUpdateWithoutSentInvitationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ownedWorkspaces?: Prisma.WorkspaceUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.WorkspaceMemberUpdateManyWithoutUserNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssignedUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssignedUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  assignedBy?: Prisma.AssignmentFrequencyUpdateManyWithoutAssignerNestedInput
+  assignedTo?: Prisma.AssignmentFrequencyUpdateManyWithoutAssigneeNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInviteeNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSentInvitationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ownedWorkspaces?: Prisma.WorkspaceUncheckedUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.WorkspaceMemberUncheckedUpdateManyWithoutUserNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssignedUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssignedUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedBy?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssignerNestedInput
+  assignedTo?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssigneeNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviteeNestedInput
+}
+
+export type UserUpsertWithoutReceivedInvitationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReceivedInvitationsInput, Prisma.UserUncheckedUpdateWithoutReceivedInvitationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReceivedInvitationsInput, Prisma.UserUncheckedCreateWithoutReceivedInvitationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReceivedInvitationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReceivedInvitationsInput, Prisma.UserUncheckedUpdateWithoutReceivedInvitationsInput>
+}
+
+export type UserUpdateWithoutReceivedInvitationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ownedWorkspaces?: Prisma.WorkspaceUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.WorkspaceMemberUpdateManyWithoutUserNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssignedUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssignedUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  assignedBy?: Prisma.AssignmentFrequencyUpdateManyWithoutAssignerNestedInput
+  assignedTo?: Prisma.AssignmentFrequencyUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInviterNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReceivedInvitationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ownedWorkspaces?: Prisma.WorkspaceUncheckedUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.WorkspaceMemberUncheckedUpdateManyWithoutUserNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssignedUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssignedUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedBy?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssignerNestedInput
+  assignedTo?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviterNestedInput
 }
 
 export type UserCreateWithoutCreatedTasksInput = {
@@ -660,6 +886,8 @@ export type UserCreateWithoutCreatedTasksInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
   assignedBy?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssignerInput
   assignedTo?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInviteeInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTasksInput = {
@@ -675,6 +903,8 @@ export type UserUncheckedCreateWithoutCreatedTasksInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssignerInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviteeInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTasksInput = {
@@ -695,6 +925,8 @@ export type UserCreateWithoutAssignedTasksInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
   assignedBy?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssignerInput
   assignedTo?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInviteeInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTasksInput = {
@@ -710,6 +942,8 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssignerInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviteeInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTasksInput = {
@@ -741,6 +975,8 @@ export type UserUpdateWithoutCreatedTasksInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUpdateManyWithoutAssignerNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTasksInput = {
@@ -756,6 +992,8 @@ export type UserUncheckedUpdateWithoutCreatedTasksInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssignerNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserUpsertWithoutAssignedTasksInput = {
@@ -782,6 +1020,8 @@ export type UserUpdateWithoutAssignedTasksInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUpdateManyWithoutAssignerNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTasksInput = {
@@ -797,6 +1037,8 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssignerNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserCreateWithoutAssignedSubtasksInput = {
@@ -812,6 +1054,8 @@ export type UserCreateWithoutAssignedSubtasksInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
   assignedBy?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssignerInput
   assignedTo?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInviteeInput
 }
 
 export type UserUncheckedCreateWithoutAssignedSubtasksInput = {
@@ -827,6 +1071,8 @@ export type UserUncheckedCreateWithoutAssignedSubtasksInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssignerInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviteeInput
 }
 
 export type UserCreateOrConnectWithoutAssignedSubtasksInput = {
@@ -858,6 +1104,8 @@ export type UserUpdateWithoutAssignedSubtasksInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUpdateManyWithoutAssignerNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedSubtasksInput = {
@@ -873,6 +1121,8 @@ export type UserUncheckedUpdateWithoutAssignedSubtasksInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssignerNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -888,6 +1138,8 @@ export type UserCreateWithoutAuditLogsInput = {
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssignedUserInput
   assignedBy?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssignerInput
   assignedTo?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInviteeInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -903,6 +1155,8 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssignedUserInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssignerInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviteeInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -934,6 +1188,8 @@ export type UserUpdateWithoutAuditLogsInput = {
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssignedUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUpdateManyWithoutAssignerNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -949,6 +1205,8 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssignedUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssignerNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserCreateWithoutAssignedByInput = {
@@ -964,6 +1222,8 @@ export type UserCreateWithoutAssignedByInput = {
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssignedUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
   assignedTo?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInviteeInput
 }
 
 export type UserUncheckedCreateWithoutAssignedByInput = {
@@ -979,6 +1239,8 @@ export type UserUncheckedCreateWithoutAssignedByInput = {
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssignedUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssigneeInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviteeInput
 }
 
 export type UserCreateOrConnectWithoutAssignedByInput = {
@@ -999,6 +1261,8 @@ export type UserCreateWithoutAssignedToInput = {
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssignedUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
   assignedBy?: Prisma.AssignmentFrequencyCreateNestedManyWithoutAssignerInput
+  sentInvitations?: Prisma.InvitationCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationCreateNestedManyWithoutInviteeInput
 }
 
 export type UserUncheckedCreateWithoutAssignedToInput = {
@@ -1014,6 +1278,8 @@ export type UserUncheckedCreateWithoutAssignedToInput = {
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssignedUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedCreateNestedManyWithoutAssignerInput
+  sentInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviterInput
+  receivedInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutInviteeInput
 }
 
 export type UserCreateOrConnectWithoutAssignedToInput = {
@@ -1045,6 +1311,8 @@ export type UserUpdateWithoutAssignedByInput = {
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssignedUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedByInput = {
@@ -1060,6 +1328,8 @@ export type UserUncheckedUpdateWithoutAssignedByInput = {
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssignedUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
   assignedTo?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssigneeNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserUpsertWithoutAssignedToInput = {
@@ -1086,6 +1356,8 @@ export type UserUpdateWithoutAssignedToInput = {
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssignedUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUpdateManyWithoutAssignerNestedInput
+  sentInvitations?: Prisma.InvitationUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUpdateManyWithoutInviteeNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedToInput = {
@@ -1101,6 +1373,8 @@ export type UserUncheckedUpdateWithoutAssignedToInput = {
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssignedUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
   assignedBy?: Prisma.AssignmentFrequencyUncheckedUpdateManyWithoutAssignerNestedInput
+  sentInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviterNestedInput
+  receivedInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutInviteeNestedInput
 }
 
 
@@ -1117,6 +1391,8 @@ export type UserCountOutputType = {
   auditLogs: number
   assignedBy: number
   assignedTo: number
+  sentInvitations: number
+  receivedInvitations: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1128,6 +1404,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
   assignedBy?: boolean | UserCountOutputTypeCountAssignedByArgs
   assignedTo?: boolean | UserCountOutputTypeCountAssignedToArgs
+  sentInvitations?: boolean | UserCountOutputTypeCountSentInvitationsArgs
+  receivedInvitations?: boolean | UserCountOutputTypeCountReceivedInvitationsArgs
 }
 
 /**
@@ -1196,6 +1474,20 @@ export type UserCountOutputTypeCountAssignedToArgs<ExtArgs extends runtime.Types
   where?: Prisma.AssignmentFrequencyWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSentInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvitationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReceivedInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvitationWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1211,6 +1503,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   assignedBy?: boolean | Prisma.User$assignedByArgs<ExtArgs>
   assignedTo?: boolean | Prisma.User$assignedToArgs<ExtArgs>
+  sentInvitations?: boolean | Prisma.User$sentInvitationsArgs<ExtArgs>
+  receivedInvitations?: boolean | Prisma.User$receivedInvitationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1248,6 +1542,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   assignedBy?: boolean | Prisma.User$assignedByArgs<ExtArgs>
   assignedTo?: boolean | Prisma.User$assignedToArgs<ExtArgs>
+  sentInvitations?: boolean | Prisma.User$sentInvitationsArgs<ExtArgs>
+  receivedInvitations?: boolean | Prisma.User$receivedInvitationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1264,6 +1560,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     assignedBy: Prisma.$AssignmentFrequencyPayload<ExtArgs>[]
     assignedTo: Prisma.$AssignmentFrequencyPayload<ExtArgs>[]
+    sentInvitations: Prisma.$InvitationPayload<ExtArgs>[]
+    receivedInvitations: Prisma.$InvitationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1673,6 +1971,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedBy<T extends Prisma.User$assignedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentFrequencyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedTo<T extends Prisma.User$assignedToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedToArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentFrequencyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sentInvitations<T extends Prisma.User$sentInvitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sentInvitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  receivedInvitations<T extends Prisma.User$receivedInvitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$receivedInvitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2284,6 +2584,54 @@ export type User$assignedToArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.AssignmentFrequencyScalarFieldEnum | Prisma.AssignmentFrequencyScalarFieldEnum[]
+}
+
+/**
+ * User.sentInvitations
+ */
+export type User$sentInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Invitation
+   */
+  select?: Prisma.InvitationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Invitation
+   */
+  omit?: Prisma.InvitationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvitationInclude<ExtArgs> | null
+  where?: Prisma.InvitationWhereInput
+  orderBy?: Prisma.InvitationOrderByWithRelationInput | Prisma.InvitationOrderByWithRelationInput[]
+  cursor?: Prisma.InvitationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InvitationScalarFieldEnum | Prisma.InvitationScalarFieldEnum[]
+}
+
+/**
+ * User.receivedInvitations
+ */
+export type User$receivedInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Invitation
+   */
+  select?: Prisma.InvitationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Invitation
+   */
+  omit?: Prisma.InvitationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvitationInclude<ExtArgs> | null
+  where?: Prisma.InvitationWhereInput
+  orderBy?: Prisma.InvitationOrderByWithRelationInput | Prisma.InvitationOrderByWithRelationInput[]
+  cursor?: Prisma.InvitationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InvitationScalarFieldEnum | Prisma.InvitationScalarFieldEnum[]
 }
 
 /**

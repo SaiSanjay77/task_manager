@@ -18,11 +18,20 @@ export type WorkspaceRole = (typeof WorkspaceRole)[keyof typeof WorkspaceRole]
 
 
 export const MemberStatus = {
-  PENDING: 'PENDING',
-  ACCEPTED: 'ACCEPTED'
+  INVITED: 'INVITED',
+  ACTIVE: 'ACTIVE'
 } as const
 
 export type MemberStatus = (typeof MemberStatus)[keyof typeof MemberStatus]
+
+
+export const InviteStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  DECLINED: 'DECLINED'
+} as const
+
+export type InviteStatus = (typeof InviteStatus)[keyof typeof InviteStatus]
 
 
 export const TaskStatus = {

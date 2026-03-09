@@ -24,6 +24,8 @@ model User {
   auditLogs         AuditLog[]
   assignedBy        AssignmentFrequency[] @relation("Assigner")
   assignedTo        AssignmentFrequency[] @relation("Assignee")
+  sentInvitations   Invitation[]          @relation("Inviter")
+  receivedInvitations Invitation[]        @relation("Invitee")
 }
 
 // ── Workspaces / Teams ──
@@ -39,6 +41,7 @@ model Workspace {
   members             WorkspaceMember[]
   tasks               Task[]
   assignmentFrequency AssignmentFrequency[]
+  invitations         Invitation[]
 }
 
 // ── Workspace Membership (RBAC) ──
@@ -48,8 +51,8 @@ enum WorkspaceRole {
 }
 
 enum MemberStatus {
-  PENDING
-  ACCEPTED
+  INVITED
+  ACTIVE
 }
 
 model WorkspaceMember {
@@ -57,13 +60,35 @@ model WorkspaceMember {
   userId      String
   workspaceId String
   role        WorkspaceRole @default(MEMBER)
-  status      MemberStatus  @default(ACCEPTED)
+  status      MemberStatus  @default(ACTIVE)
   joinedAt    DateTime      @default(now())
 
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@unique([userId, workspaceId])
+}
+
+// ── Invitations ──
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model Invitation {
+  id          String       @id @default(cuid())
+  workspaceId String
+  inviterId   String
+  inviteeId   String
+  status      InviteStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  inviter   User      @relation("Inviter", fields: [inviterId], references: [id])
+  invitee   User      @relation("Invitee", fields: [inviteeId], references: [id])
+
+  @@unique([workspaceId, inviteeId])
 }
 
 // ── Tasks ──

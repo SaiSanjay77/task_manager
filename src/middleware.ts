@@ -3,7 +3,10 @@ import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
 
 export async function middleware(request: NextRequest) {
-    const token = await getToken({ req: request });
+    const token = await getToken({ 
+        req: request,
+        secret: process.env.NEXTAUTH_SECRET 
+    });
     const { pathname } = request.nextUrl;
 
     // Public routes
@@ -21,7 +24,7 @@ export async function middleware(request: NextRequest) {
     // Protect all other routes
     if (!token) {
         const loginUrl = new URL("/login", request.url);
-        loginUrl.searchParams.set("callbackUrl", pathname);
+        loginUrl.searchParams.set("callbackUrl", request.url);
         return NextResponse.redirect(loginUrl);
     }
 
@@ -36,5 +39,6 @@ export const config = {
         "/api/tasks/:path*",
         "/api/workspaces/:path*",
         "/api/users/:path*",
+        "/api/invitations/:path*",
     ],
 };

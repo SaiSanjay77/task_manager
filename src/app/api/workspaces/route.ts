@@ -12,7 +12,7 @@ export async function GET() {
 
     const workspaces = await prisma.workspace.findMany({
         where: {
-            members: { some: { userId: session.user.id } },
+            members: { some: { userId: session.user.id, status: "ACTIVE" } },
         },
         include: {
             members: {
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
                 create: {
                     userId: session.user.id,
                     role: "ADMIN",
-                    status: "ACCEPTED",
+                    status: "ACTIVE",
                 },
             },
         },

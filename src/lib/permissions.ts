@@ -3,15 +3,14 @@ import type { Subtask } from "@/generated/prisma/client";
 /**
  * Returns a Prisma `where` clause for filtering tasks based on user role.
  * - Admin: sees everything
- * - Member: sees PUBLIC tasks + tasks assigned to them + tasks they created
+ * - Member: sees PUBLIC tasks + PRIVATE tasks assigned to them
  */
 export function getTaskVisibilityFilter(userId: string, isAdmin: boolean) {
     if (isAdmin) return {};
     return {
         OR: [
             { visibility: "PUBLIC" as const },
-            { creatorId: userId },
-            { assignedUserId: userId },
+            { visibility: "PRIVATE" as const, assignedUserId: userId },
         ],
     };
 }

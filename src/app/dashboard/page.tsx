@@ -51,14 +51,6 @@ const columns = [
         emptyIcon: "🔨",
         emptyText: "Nothing in progress",
     },
-    {
-        key: "DONE",
-        label: "Done",
-        color: "#2D8A4E",
-        bg: "#ECFDF5",
-        emptyIcon: "✅",
-        emptyText: "No completed tasks",
-    },
 ];
 
 export default function DashboardPage() {
@@ -73,7 +65,7 @@ export default function DashboardPage() {
         setLoading(true);
         try {
             const res = await fetch(
-                `/api/tasks?workspaceId=${activeWorkspaceId}`
+                `/api/tasks?workspaceId=${activeWorkspaceId}&status=TODO,IN_PROGRESS`
             );
             if (res.ok) {
                 const data = await res.json();
@@ -122,7 +114,7 @@ export default function DashboardPage() {
                 <div>
                     <h1 style={pgStyles.pageTitle}>Dashboard</h1>
                     <p style={pgStyles.pageSubtitle}>
-                        {tasks.length} task{tasks.length !== 1 ? "s" : ""} total
+                        {tasks.length} active task{tasks.length !== 1 ? "s" : ""}
                     </p>
                 </div>
                 <button
@@ -161,7 +153,7 @@ export default function DashboardPage() {
                 </div>
             )}
 
-            {/* Kanban Columns */}
+            {/* Kanban Columns — 2 columns only */}
             {!loading && (
                 <div style={pgStyles.kanban}>
                     {columns.map((col) => {
@@ -294,7 +286,7 @@ const pgStyles: Record<string, React.CSSProperties> = {
     },
     kanban: {
         display: "grid",
-        gridTemplateColumns: "repeat(3, 1fr)",
+        gridTemplateColumns: "repeat(2, 1fr)",
         gap: "1rem",
         alignItems: "flex-start",
     },

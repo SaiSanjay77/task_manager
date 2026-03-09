@@ -4,6 +4,8 @@ import React, { Suspense } from "react";
 import Sidebar from "@/components/Sidebar";
 import { WorkspaceProvider, useWorkspace } from "@/components/WorkspaceContext";
 
+import Navbar from "@/components/Navbar";
+
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
     const { activeWorkspaceId, setActiveWorkspaceId } = useWorkspace();
 
@@ -13,7 +15,10 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                 activeWorkspaceId={activeWorkspaceId}
                 onWorkspaceChange={setActiveWorkspaceId}
             />
-            <main style={layoutStyles.main}>{children}</main>
+            <main style={layoutStyles.main}>
+                <Navbar />
+                {children}
+            </main>
         </div>
     );
 }

@@ -11,6 +11,7 @@
 export type * from './models/User'
 export type * from './models/Workspace'
 export type * from './models/WorkspaceMember'
+export type * from './models/Invitation'
 export type * from './models/Task'
 export type * from './models/Subtask'
 export type * from './models/AuditLog'
