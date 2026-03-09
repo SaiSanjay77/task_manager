@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import AssignmentSearch from "./AssignmentSearch";
-import SubtaskList from "./SubtaskList";
 
 interface TaskUser {
     id: string;
@@ -10,11 +9,12 @@ interface TaskUser {
     email: string;
 }
 
-interface Subtask {
-    id: string;
+interface SubtaskData {
+    id?: string;
     title: string;
     status: string;
-    subtasks?: Subtask[];
+    assignedUserId?: string | null;
+    assignedUser?: TaskUser | null;
 }
 
 interface Task {
@@ -23,11 +23,13 @@ interface Task {
     description?: string | null;
     status: string;
     visibility: string;
+    deadline?: string | null;
     dateAssigned: string;
     dateFinished?: string | null;
     creator: TaskUser;
-    assignments: { user: TaskUser }[];
-    subtasks: Subtask[];
+    assignedUserId?: string | null;
+    assignedUser?: TaskUser | null;
+    subtasks: SubtaskData[];
 }
 
 interface TaskModalProps {
@@ -37,10 +39,28 @@ interface TaskModalProps {
     onSaved: () => void;
 }
 
+interface InlineSubtask {
+    tempId: string;
+    title: string;
+    assignedUserId?: string;
+    assignedUser?: TaskUser | null;
+}
+
 function formatDateForInput(dateStr?: string | null): string {
     if (!dateStr) return "";
     try {
         return new Date(dateStr).toISOString().slice(0, 10);
+    } catch {
+        return "";
+    }
+}
+
+function formatDateTimeForInput(dateStr?: string | null): string {
+    if (!dateStr) return "";
+    try {
+        const d = new Date(dateStr);
+        const pad = (n: number) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
     } catch {
         return "";
     }
@@ -57,33 +77,24 @@ export default function TaskModal({
     const [description, setDescription] = useState(task?.description || "");
     const [status, setStatus] = useState(task?.status || "TODO");
     const [visibility, setVisibility] = useState(task?.visibility || "PUBLIC");
-    const [dateAssigned, setDateAssigned] = useState(
-        formatDateForInput(task?.dateAssigned) ||
-        new Date().toISOString().slice(0, 10)
+    const [deadline, setDeadline] = useState(
+        formatDateTimeForInput(task?.deadline)
     );
-    const [dateFinished, setDateFinished] = useState(
-        formatDateForInput(task?.dateFinished)
+    const [assignee, setAssignee] = useState<TaskUser | null>(
+        task?.assignedUser || null
     );
-    const [assignees, setAssignees] = useState<TaskUser[]>(
-        task?.assignments.map((a) => a.user) || []
+    const [inlineSubtasks, setInlineSubtasks] = useState<InlineSubtask[]>(
+        task?.subtasks?.map((st, i) => ({
+            tempId: st.id || `existing-${i}`,
+            title: st.title,
+            assignedUserId: st.assignedUserId || undefined,
+            assignedUser: st.assignedUser || null,
+        })) || []
     );
-    const [subtasks, setSubtasks] = useState<Subtask[]>(task?.subtasks || []);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
 
-    // Re-fetch subtasks when needed
-    const refreshSubtasks = async () => {
-        if (!task) return;
-        const res = await fetch(`/api/tasks?workspaceId=${workspaceId}`);
-        if (res.ok) {
-            const tasks = await res.json();
-            const updated = tasks.find((t: Task) => t.id === task.id);
-            if (updated) setSubtasks(updated.subtasks || []);
-        }
-    };
-
     useEffect(() => {
-        // Prevent body scroll when modal is open
         document.body.style.overflow = "hidden";
         return () => {
             document.body.style.overflow = "";
@@ -107,18 +118,15 @@ export default function TaskModal({
                 status,
                 visibility,
                 workspaceId,
-                assigneeIds: assignees.map((u) => u.id),
+                assignedUserId: assignee?.id || null,
+                deadline: deadline ? new Date(deadline).toISOString() : null,
+                subtasks: inlineSubtasks
+                    .filter((st) => st.title.trim())
+                    .map((st) => ({
+                        title: st.title.trim(),
+                        assignedUserId: st.assignedUserId || null,
+                    })),
             };
-
-            // Include date fields
-            if (dateAssigned) {
-                payload.dateAssigned = new Date(dateAssigned).toISOString();
-            }
-            if (dateFinished) {
-                payload.dateFinished = new Date(dateFinished).toISOString();
-            } else {
-                payload.dateFinished = null;
-            }
 
             const url = isEdit ? `/api/tasks/${task.id}` : "/api/tasks";
             const method = isEdit ? "PATCH" : "POST";
@@ -153,10 +161,63 @@ export default function TaskModal({
         onClose();
     };
 
+    const addSubtaskRow = () => {
+        setInlineSubtasks((prev) => [
+            ...prev,
+            {
+                tempId: `new-${Date.now()}-${Math.random()}`,
+                title: "",
+                assignedUser: null,
+            },
+        ]);
+    };
+
+    const removeSubtaskRow = (tempId: string) => {
+        setInlineSubtasks((prev) => prev.filter((st) => st.tempId !== tempId));
+    };
+
+    const updateSubtaskTitle = (tempId: string, newTitle: string) => {
+        setInlineSubtasks((prev) =>
+            prev.map((st) =>
+                st.tempId === tempId ? { ...st, title: newTitle } : st
+            )
+        );
+    };
+
+    const updateSubtaskAssignee = (tempId: string, users: TaskUser[]) => {
+        const user = users[0] || null;
+        setInlineSubtasks((prev) =>
+            prev.map((st) =>
+                st.tempId === tempId
+                    ? {
+                          ...st,
+                          assignedUserId: user?.id,
+                          assignedUser: user,
+                      }
+                    : st
+            )
+        );
+    };
+
     const statusOptions = [
-        { value: "TODO", label: "To Do", icon: "📋", color: "#0056D2", bg: "#E8F0FE" },
-        { value: "IN_PROGRESS", label: "In Progress", icon: "🔨", color: "#D4A017", bg: "#FFFBEB" },
-        { value: "DONE", label: "Done", icon: "✅", color: "#2D8A4E", bg: "#ECFDF5" },
+        {
+            value: "TODO",
+            label: "To Do",
+            icon: "📋",
+            color: "#0056D2",
+        },
+        {
+            value: "IN_PROGRESS",
+            label: "In Progress",
+            icon: "🔨",
+            color: "#D4A017",
+        },
+        {
+            value: "DONE",
+            label: "Done",
+            icon: "✅",
+            color: "#2D8A4E",
+        },
     ];
 
     const visibilityOptions = [
@@ -246,7 +307,7 @@ export default function TaskModal({
                         />
                     </div>
 
-                    {/* Status & Visibility Row — Custom Styled */}
+                    {/* Status & Visibility Row */}
                     <div style={mStyles.row}>
                         <div style={{ ...mStyles.field, flex: 1 }}>
                             <label style={mStyles.label}>Status</label>
@@ -263,7 +324,10 @@ export default function TaskModal({
                                     }}
                                 >
                                     {statusOptions.map((opt) => (
-                                        <option key={opt.value} value={opt.value}>
+                                        <option
+                                            key={opt.value}
+                                            value={opt.value}
+                                        >
                                             {opt.icon} {opt.label}
                                         </option>
                                     ))}
@@ -293,7 +357,10 @@ export default function TaskModal({
                                     style={mStyles.select}
                                 >
                                     {visibilityOptions.map((opt) => (
-                                        <option key={opt.value} value={opt.value}>
+                                        <option
+                                            key={opt.value}
+                                            value={opt.value}
+                                        >
                                             {opt.icon} {opt.label}
                                         </option>
                                     ))}
@@ -314,92 +381,190 @@ export default function TaskModal({
                         </div>
                     </div>
 
-                    {/* Date Row */}
-                    <div style={mStyles.row}>
-                        <div style={{ ...mStyles.field, flex: 1 }}>
-                            <label style={mStyles.label}>
-                                <svg
-                                    width="13"
-                                    height="13"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#6B7280"
-                                    strokeWidth="2"
-                                    style={{
-                                        verticalAlign: "text-bottom",
-                                        marginRight: 4,
-                                    }}
-                                >
-                                    <rect
-                                        x="3"
-                                        y="4"
-                                        width="18"
-                                        height="18"
-                                        rx="2"
-                                        ry="2"
-                                    />
-                                    <line x1="16" y1="2" x2="16" y2="6" />
-                                    <line x1="8" y1="2" x2="8" y2="6" />
-                                    <line x1="3" y1="10" x2="21" y2="10" />
-                                </svg>
-                                Date Assigned
-                            </label>
-                            <input
-                                type="date"
-                                value={dateAssigned}
-                                onChange={(e) => setDateAssigned(e.target.value)}
-                                style={mStyles.dateInput}
-                            />
-                        </div>
-                        <div style={{ ...mStyles.field, flex: 1 }}>
-                            <label style={mStyles.label}>
-                                <svg
-                                    width="13"
-                                    height="13"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#2D8A4E"
-                                    strokeWidth="2"
-                                    style={{
-                                        verticalAlign: "text-bottom",
-                                        marginRight: 4,
-                                    }}
-                                >
-                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                                    <polyline points="22 4 12 14.01 9 11.01" />
-                                </svg>
-                                Finishing Date
-                            </label>
-                            <input
-                                type="date"
-                                value={dateFinished}
-                                onChange={(e) => setDateFinished(e.target.value)}
-                                style={mStyles.dateInput}
-                            />
-                        </div>
+                    {/* Deadline */}
+                    <div style={mStyles.field}>
+                        <label style={mStyles.label}>
+                            <svg
+                                width="13"
+                                height="13"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#D4A017"
+                                strokeWidth="2"
+                                style={{
+                                    verticalAlign: "text-bottom",
+                                    marginRight: 4,
+                                }}
+                            >
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="12 6 12 12 16 14" />
+                            </svg>
+                            Deadline
+                        </label>
+                        <input
+                            type="datetime-local"
+                            value={deadline}
+                            onChange={(e) => setDeadline(e.target.value)}
+                            style={mStyles.dateInput}
+                        />
                     </div>
 
-                    {/* Assignees */}
+                    {/* Assignee (single) */}
                     <div style={mStyles.field}>
                         <label style={mStyles.label}>Assign To</label>
                         <AssignmentSearch
                             workspaceId={workspaceId}
-                            selectedUsers={assignees}
-                            onChange={setAssignees}
+                            selectedUsers={assignee ? [assignee] : []}
+                            onChange={(users: TaskUser[]) =>
+                                setAssignee(users[0] || null)
+                            }
                         />
                     </div>
 
-                    {/* Subtasks (only in edit mode) */}
-                    {isEdit && subtasks && (
-                        <div style={mStyles.field}>
-                            <SubtaskList
-                                subtasks={subtasks}
-                                workspaceId={workspaceId}
-                                parentId={task.id}
-                                onRefresh={refreshSubtasks}
-                            />
+                    {/* Inline Subtask Creation */}
+                    <div style={mStyles.field}>
+                        <label style={mStyles.label}>
+                            <svg
+                                width="13"
+                                height="13"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#6B7280"
+                                strokeWidth="2"
+                                style={{
+                                    verticalAlign: "text-bottom",
+                                    marginRight: 4,
+                                }}
+                            >
+                                <path d="M9 11l3 3L22 4" />
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                            </svg>
+                            Subtasks
+                            <span
+                                style={{
+                                    fontSize: "0.6875rem",
+                                    color: "#9CA3AF",
+                                    marginLeft: 6,
+                                    fontWeight: 400,
+                                }}
+                            >
+                                ghost visibility — only admin & assigned user
+                                can see each subtask
+                            </span>
+                        </label>
+
+                        {/* Subtask rows */}
+                        <div
+                            style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: "0.5rem",
+                            }}
+                        >
+                            {inlineSubtasks.map((st) => (
+                                <div
+                                    key={st.tempId}
+                                    style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: "0.5rem",
+                                        background: "#F9FAFB",
+                                        border: "1px solid #E5E7EB",
+                                        borderRadius: "0.5rem",
+                                        padding: "0.5rem",
+                                    }}
+                                >
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="#9CA3AF"
+                                        strokeWidth="2"
+                                        style={{ flexShrink: 0 }}
+                                    >
+                                        <path d="M9 11l3 3L22 4" />
+                                    </svg>
+                                    <input
+                                        value={st.title}
+                                        onChange={(e) =>
+                                            updateSubtaskTitle(
+                                                st.tempId,
+                                                e.target.value
+                                            )
+                                        }
+                                        placeholder="Subtask title"
+                                        style={{
+                                            ...mStyles.input,
+                                            flex: 1,
+                                            padding: "0.375rem 0.5rem",
+                                            fontSize: "0.8125rem",
+                                            border: "1px solid #E5E7EB",
+                                        }}
+                                    />
+                                    <div style={{ flex: "0 0 160px" }}>
+                                        <AssignmentSearch
+                                            workspaceId={workspaceId}
+                                            selectedUsers={
+                                                st.assignedUser
+                                                    ? [st.assignedUser]
+                                                    : []
+                                            }
+                                            onChange={(users: TaskUser[]) =>
+                                                updateSubtaskAssignee(
+                                                    st.tempId,
+                                                    users
+                                                )
+                                            }
+                                        />
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            removeSubtaskRow(st.tempId)
+                                        }
+                                        style={{
+                                            background: "none",
+                                            border: "none",
+                                            cursor: "pointer",
+                                            padding: 2,
+                                            display: "flex",
+                                            flexShrink: 0,
+                                        }}
+                                    >
+                                        <svg
+                                            width="14"
+                                            height="14"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#D93025"
+                                            strokeWidth="2"
+                                        >
+                                            <path d="M18 6L6 18M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            ))}
+
+                            <button
+                                type="button"
+                                onClick={addSubtaskRow}
+                                style={mStyles.addSubtaskBtn}
+                            >
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                >
+                                    <path d="M12 5v14M5 12h14" />
+                                </svg>
+                                Add Subtask
+                            </button>
                         </div>
-                    )}
+                    </div>
 
                     {/* Actions */}
                     <div style={mStyles.actions}>
@@ -421,8 +586,8 @@ export default function TaskModal({
                             {saving
                                 ? "Saving..."
                                 : isEdit
-                                    ? "Update Task"
-                                    : "Create Task"}
+                                  ? "Update Task"
+                                  : "Create Task"}
                         </button>
                     </div>
                 </form>
@@ -444,7 +609,7 @@ const mStyles: Record<string, React.CSSProperties> = {
     },
     modal: {
         width: "100%",
-        maxWidth: 580,
+        maxWidth: 620,
         maxHeight: "90vh",
         background: "#fff",
         borderRadius: "0.75rem",
@@ -571,6 +736,20 @@ const mStyles: Record<string, React.CSSProperties> = {
         fontFamily: "inherit",
         color: "#1A1A2E",
         transition: "border-color 0.15s, box-shadow 0.15s",
+    },
+    addSubtaskBtn: {
+        display: "flex",
+        alignItems: "center",
+        gap: "0.375rem",
+        padding: "0.5rem 0.75rem",
+        background: "transparent",
+        border: "1.5px dashed #D1D5DB",
+        borderRadius: "0.5rem",
+        fontSize: "0.8125rem",
+        color: "#6B7280",
+        cursor: "pointer",
+        fontWeight: 500,
+        transition: "all 0.15s",
     },
     actions: {
         display: "flex",

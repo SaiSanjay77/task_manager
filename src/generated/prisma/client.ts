@@ -62,10 +62,10 @@ export type WorkspaceMember = Prisma.WorkspaceMemberModel
  */
 export type Task = Prisma.TaskModel
 /**
- * Model TaskAssignment
+ * Model Subtask
  * 
  */
-export type TaskAssignment = Prisma.TaskAssignmentModel
+export type Subtask = Prisma.SubtaskModel
 /**
  * Model AuditLog
  * 

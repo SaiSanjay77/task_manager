@@ -19,9 +19,6 @@ export async function PATCH(
     // Find task and check permissions
     const task = await prisma.task.findUnique({
         where: { id },
-        include: {
-            assignments: true,
-        },
     });
 
     if (!task || task.deletedAt) {
@@ -31,7 +28,10 @@ export async function PATCH(
     // Check membership and role
     const membership = await prisma.workspaceMember.findUnique({
         where: {
-            userId_workspaceId: { userId: session.user.id, workspaceId: task.workspaceId },
+            userId_workspaceId: {
+                userId: session.user.id,
+                workspaceId: task.workspaceId,
+            },
         },
     });
 
@@ -40,13 +40,24 @@ export async function PATCH(
     }
 
     const isAdmin = membership.role === "ADMIN";
-    const isAssigned = task.assignments.some((a) => a.userId === session.user.id);
+    const isAssigned = task.assignedUserId === session.user.id;
 
     if (!isAdmin && !isAssigned) {
-        return NextResponse.json({ error: "Only admins or assigned members can edit this task" }, { status: 403 });
+        return NextResponse.json(
+            { error: "Only admins or assigned members can edit this task" },
+            { status: 403 }
+        );
     }
 
-    const { title, description, status, visibility, assigneeIds } = body;
+    const {
+        title,
+        description,
+        status,
+        visibility,
+        assignedUserId,
+        deadline,
+        subtasks: subtaskUpdates,
+    } = body;
 
     // Prepare update data
     const updateData: Record<string, unknown> = {};
@@ -61,39 +72,87 @@ export async function PATCH(
         }
     }
     if (visibility !== undefined) updateData.visibility = visibility;
+    if (assignedUserId !== undefined)
+        updateData.assignedUserId = assignedUserId || null;
+    if (deadline !== undefined)
+        updateData.deadline = deadline ? new Date(deadline) : null;
 
-    const updated = await prisma.task.update({
-        where: { id },
-        data: updateData,
-        include: {
-            creator: { select: { id: true, username: true, email: true } },
-            assignments: {
-                include: {
-                    user: { select: { id: true, username: true, email: true } },
+    const updated = await prisma.$transaction(async (tx) => {
+        const result = await tx.task.update({
+            where: { id },
+            data: updateData,
+            include: {
+                creator: {
+                    select: { id: true, username: true, email: true },
+                },
+                assignedUser: {
+                    select: { id: true, username: true, email: true },
+                },
+                subtasks: {
+                    include: {
+                        assignedUser: {
+                            select: { id: true, username: true, email: true },
+                        },
+                    },
                 },
             },
-            subtasks: { where: { deletedAt: null } },
-        },
-    });
-
-    // Handle assignment updates
-    if (assigneeIds !== undefined) {
-        // Remove old and create new assignments
-        await prisma.taskAssignment.deleteMany({ where: { taskId: id } });
-        await prisma.taskAssignment.createMany({
-            data: (assigneeIds as string[]).map((userId: string) => ({
-                taskId: id,
-                userId,
-            })),
         });
 
-        // Update frequency
-        for (const assigneeId of assigneeIds as string[]) {
-            await prisma.assignmentFrequency.upsert({
+        // Handle subtask updates if provided
+        if (subtaskUpdates !== undefined && Array.isArray(subtaskUpdates)) {
+            // Remove existing subtasks and re-create
+            await tx.subtask.deleteMany({ where: { parentTaskId: id } });
+            if (subtaskUpdates.length > 0) {
+                await tx.subtask.createMany({
+                    data: (
+                        subtaskUpdates as {
+                            title: string;
+                            status?: string;
+                            assignedUserId?: string;
+                        }[]
+                    ).map((st) => ({
+                        title: st.title,
+                        status:
+                            (st.status as "TODO" | "IN_PROGRESS" | "DONE") ||
+                            "TODO",
+                        assignedUserId: st.assignedUserId || null,
+                        parentTaskId: id,
+                    })),
+                });
+            }
+
+            // Re-fetch with updated subtasks
+            return tx.task.findUniqueOrThrow({
+                where: { id },
+                include: {
+                    creator: {
+                        select: { id: true, username: true, email: true },
+                    },
+                    assignedUser: {
+                        select: { id: true, username: true, email: true },
+                    },
+                    subtasks: {
+                        include: {
+                            assignedUser: {
+                                select: {
+                                    id: true,
+                                    username: true,
+                                    email: true,
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        }
+
+        // Update assignment frequency
+        if (assignedUserId) {
+            await tx.assignmentFrequency.upsert({
                 where: {
                     assignerId_assigneeId_workspaceId: {
                         assignerId: session.user.id,
-                        assigneeId,
+                        assigneeId: assignedUserId,
                         workspaceId: task.workspaceId,
                     },
                 },
@@ -103,23 +162,25 @@ export async function PATCH(
                 },
                 create: {
                     assignerId: session.user.id,
-                    assigneeId,
+                    assigneeId: assignedUserId,
                     workspaceId: task.workspaceId,
                 },
             });
         }
-    }
 
-    // Audit log
-    await prisma.auditLog.create({
-        data: {
-            action: "MODIFIED",
-            entity: "Task",
-            entityId: id,
-            userId: session.user.id,
-            taskId: id,
-            details: JSON.stringify(body),
-        },
+        // Audit log
+        await tx.auditLog.create({
+            data: {
+                action: "MODIFIED",
+                entity: "Task",
+                entityId: id,
+                userId: session.user.id,
+                taskId: id,
+                details: JSON.stringify(body),
+            },
+        });
+
+        return result;
     });
 
     return NextResponse.json(updated);
@@ -139,7 +200,6 @@ export async function DELETE(
 
     const task = await prisma.task.findUnique({
         where: { id },
-        include: { assignments: true },
     });
     if (!task || task.deletedAt) {
         return NextResponse.json({ error: "Task not found" }, { status: 404 });
@@ -148,7 +208,10 @@ export async function DELETE(
     // Check permissions
     const membership = await prisma.workspaceMember.findUnique({
         where: {
-            userId_workspaceId: { userId: session.user.id, workspaceId: task.workspaceId },
+            userId_workspaceId: {
+                userId: session.user.id,
+                workspaceId: task.workspaceId,
+            },
         },
     });
 
@@ -157,34 +220,37 @@ export async function DELETE(
     }
 
     const isAdmin = membership.role === "ADMIN";
-    const isAssigned = task.assignments.some(a => a.userId === session.user.id);
+    const isAssigned = task.assignedUserId === session.user.id;
 
     if (!isAdmin && !isAssigned) {
-        return NextResponse.json({ error: "Only admins or assigned members can delete" }, { status: 403 });
+        return NextResponse.json(
+            { error: "Only admins or assigned members can delete" },
+            { status: 403 }
+        );
     }
 
-    // Soft delete
-    await prisma.task.update({
-        where: { id },
-        data: { deletedAt: new Date() },
-    });
+    // Soft delete task (subtask cascade deletion handled by DB on hard delete;
+    // for soft delete we also delete subtasks)
+    await prisma.$transaction(async (tx) => {
+        await tx.task.update({
+            where: { id },
+            data: { deletedAt: new Date() },
+        });
 
-    // Also soft-delete subtasks
-    await prisma.task.updateMany({
-        where: { parentId: id },
-        data: { deletedAt: new Date() },
-    });
+        // Remove subtasks (hard delete since tasks are soft-deleted)
+        await tx.subtask.deleteMany({ where: { parentTaskId: id } });
 
-    // Audit log
-    await prisma.auditLog.create({
-        data: {
-            action: "DELETED",
-            entity: "Task",
-            entityId: id,
-            userId: session.user.id,
-            taskId: id,
-            details: JSON.stringify({ title: task.title }),
-        },
+        // Audit log
+        await tx.auditLog.create({
+            data: {
+                action: "DELETED",
+                entity: "Task",
+                entityId: id,
+                userId: session.user.id,
+                taskId: id,
+                details: JSON.stringify({ title: task.title }),
+            },
+        });
     });
 
     return NextResponse.json({ message: "Task deleted" });

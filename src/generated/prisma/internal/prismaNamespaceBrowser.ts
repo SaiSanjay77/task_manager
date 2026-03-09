@@ -55,7 +55,7 @@ export const ModelName = {
   Workspace: 'Workspace',
   WorkspaceMember: 'WorkspaceMember',
   Task: 'Task',
-  TaskAssignment: 'TaskAssignment',
+  Subtask: 'Subtask',
   AuditLog: 'AuditLog',
   AssignmentFrequency: 'AssignmentFrequency'
 } as const
@@ -67,6 +67,9 @@ export type ModelName = (typeof ModelName)[keyof typeof ModelName]
  */
 
 export const TransactionIsolationLevel = runtime.makeStrictEnum({
+  ReadUncommitted: 'ReadUncommitted',
+  ReadCommitted: 'ReadCommitted',
+  RepeatableRead: 'RepeatableRead',
   Serializable: 'Serializable'
 } as const)
 
@@ -87,6 +90,7 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 export const WorkspaceScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  inviteCode: 'inviteCode',
   ownerId: 'ownerId',
   createdAt: 'createdAt'
 } as const
@@ -112,25 +116,30 @@ export const TaskScalarFieldEnum = {
   description: 'description',
   status: 'status',
   visibility: 'visibility',
+  deadline: 'deadline',
   dateAssigned: 'dateAssigned',
   dateModified: 'dateModified',
   dateFinished: 'dateFinished',
   deletedAt: 'deletedAt',
-  parentId: 'parentId',
   workspaceId: 'workspaceId',
-  creatorId: 'creatorId'
+  creatorId: 'creatorId',
+  assignedUserId: 'assignedUserId'
 } as const
 
 export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
 
 
-export const TaskAssignmentScalarFieldEnum = {
+export const SubtaskScalarFieldEnum = {
   id: 'id',
-  taskId: 'taskId',
-  userId: 'userId'
+  title: 'title',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  parentTaskId: 'parentTaskId',
+  assignedUserId: 'assignedUserId'
 } as const
 
-export type TaskAssignmentScalarFieldEnum = (typeof TaskAssignmentScalarFieldEnum)[keyof typeof TaskAssignmentScalarFieldEnum]
+export type SubtaskScalarFieldEnum = (typeof SubtaskScalarFieldEnum)[keyof typeof SubtaskScalarFieldEnum]
 
 
 export const AuditLogScalarFieldEnum = {
@@ -165,6 +174,14 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
 export const NullsOrder = {

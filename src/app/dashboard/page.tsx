@@ -15,7 +15,8 @@ interface Subtask {
     id: string;
     title: string;
     status: string;
-    subtasks?: Subtask[];
+    assignedUserId?: string | null;
+    assignedUser?: TaskUser | null;
 }
 
 interface Task {
@@ -24,10 +25,12 @@ interface Task {
     description?: string | null;
     status: string;
     visibility: string;
+    deadline?: string | null;
     dateAssigned: string;
     dateFinished?: string | null;
     creator: TaskUser;
-    assignments: { user: TaskUser }[];
+    assignedUserId?: string | null;
+    assignedUser?: TaskUser | null;
     subtasks: Subtask[];
 }
 
@@ -126,12 +129,14 @@ export default function DashboardPage() {
                     onClick={handleNewTask}
                     style={pgStyles.addBtn}
                     onMouseEnter={(e) =>
-                    ((e.currentTarget as HTMLButtonElement).style.background =
-                        "#003D99")
+                        ((
+                            e.currentTarget as HTMLButtonElement
+                        ).style.background = "#003D99")
                     }
                     onMouseLeave={(e) =>
-                    ((e.currentTarget as HTMLButtonElement).style.background =
-                        "#0056D2")
+                        ((
+                            e.currentTarget as HTMLButtonElement
+                        ).style.background = "#0056D2")
                     }
                 >
                     <svg
@@ -194,7 +199,9 @@ export default function DashboardPage() {
                                             <span style={{ fontSize: "2rem" }}>
                                                 {col.emptyIcon}
                                             </span>
-                                            <span style={pgStyles.colEmptyText}>
+                                            <span
+                                                style={pgStyles.colEmptyText}
+                                            >
                                                 {col.emptyText}
                                             </span>
                                         </div>

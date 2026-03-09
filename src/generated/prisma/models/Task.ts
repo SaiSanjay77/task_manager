@@ -30,13 +30,14 @@ export type TaskMinAggregateOutputType = {
   description: string | null
   status: $Enums.TaskStatus | null
   visibility: $Enums.TaskVisibility | null
+  deadline: Date | null
   dateAssigned: Date | null
   dateModified: Date | null
   dateFinished: Date | null
   deletedAt: Date | null
-  parentId: string | null
   workspaceId: string | null
   creatorId: string | null
+  assignedUserId: string | null
 }
 
 export type TaskMaxAggregateOutputType = {
@@ -45,13 +46,14 @@ export type TaskMaxAggregateOutputType = {
   description: string | null
   status: $Enums.TaskStatus | null
   visibility: $Enums.TaskVisibility | null
+  deadline: Date | null
   dateAssigned: Date | null
   dateModified: Date | null
   dateFinished: Date | null
   deletedAt: Date | null
-  parentId: string | null
   workspaceId: string | null
   creatorId: string | null
+  assignedUserId: string | null
 }
 
 export type TaskCountAggregateOutputType = {
@@ -60,13 +62,14 @@ export type TaskCountAggregateOutputType = {
   description: number
   status: number
   visibility: number
+  deadline: number
   dateAssigned: number
   dateModified: number
   dateFinished: number
   deletedAt: number
-  parentId: number
   workspaceId: number
   creatorId: number
+  assignedUserId: number
   _all: number
 }
 
@@ -77,13 +80,14 @@ export type TaskMinAggregateInputType = {
   description?: true
   status?: true
   visibility?: true
+  deadline?: true
   dateAssigned?: true
   dateModified?: true
   dateFinished?: true
   deletedAt?: true
-  parentId?: true
   workspaceId?: true
   creatorId?: true
+  assignedUserId?: true
 }
 
 export type TaskMaxAggregateInputType = {
@@ -92,13 +96,14 @@ export type TaskMaxAggregateInputType = {
   description?: true
   status?: true
   visibility?: true
+  deadline?: true
   dateAssigned?: true
   dateModified?: true
   dateFinished?: true
   deletedAt?: true
-  parentId?: true
   workspaceId?: true
   creatorId?: true
+  assignedUserId?: true
 }
 
 export type TaskCountAggregateInputType = {
@@ -107,13 +112,14 @@ export type TaskCountAggregateInputType = {
   description?: true
   status?: true
   visibility?: true
+  deadline?: true
   dateAssigned?: true
   dateModified?: true
   dateFinished?: true
   deletedAt?: true
-  parentId?: true
   workspaceId?: true
   creatorId?: true
+  assignedUserId?: true
   _all?: true
 }
 
@@ -195,13 +201,14 @@ export type TaskGroupByOutputType = {
   description: string | null
   status: $Enums.TaskStatus
   visibility: $Enums.TaskVisibility
+  deadline: Date | null
   dateAssigned: Date
   dateModified: Date
   dateFinished: Date | null
   deletedAt: Date | null
-  parentId: string | null
   workspaceId: string
   creatorId: string
+  assignedUserId: string | null
   _count: TaskCountAggregateOutputType | null
   _min: TaskMinAggregateOutputType | null
   _max: TaskMaxAggregateOutputType | null
@@ -231,18 +238,18 @@ export type TaskWhereInput = {
   description?: Prisma.StringNullableFilter<"Task"> | string | null
   status?: Prisma.EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFilter<"Task"> | $Enums.TaskVisibility
+  deadline?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   dateAssigned?: Prisma.DateTimeFilter<"Task"> | Date | string
   dateModified?: Prisma.DateTimeFilter<"Task"> | Date | string
   dateFinished?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
-  parentId?: Prisma.StringNullableFilter<"Task"> | string | null
   workspaceId?: Prisma.StringFilter<"Task"> | string
   creatorId?: Prisma.StringFilter<"Task"> | string
-  parent?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
-  subtasks?: Prisma.TaskListRelationFilter
+  assignedUserId?: Prisma.StringNullableFilter<"Task"> | string | null
   workspace?: Prisma.XOR<Prisma.WorkspaceScalarRelationFilter, Prisma.WorkspaceWhereInput>
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  assignments?: Prisma.TaskAssignmentListRelationFilter
+  assignedUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  subtasks?: Prisma.SubtaskListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
 }
 
@@ -252,18 +259,18 @@ export type TaskOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
+  deadline?: Prisma.SortOrderInput | Prisma.SortOrder
   dateAssigned?: Prisma.SortOrder
   dateModified?: Prisma.SortOrder
   dateFinished?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   creatorId?: Prisma.SortOrder
-  parent?: Prisma.TaskOrderByWithRelationInput
-  subtasks?: Prisma.TaskOrderByRelationAggregateInput
+  assignedUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   workspace?: Prisma.WorkspaceOrderByWithRelationInput
   creator?: Prisma.UserOrderByWithRelationInput
-  assignments?: Prisma.TaskAssignmentOrderByRelationAggregateInput
+  assignedUser?: Prisma.UserOrderByWithRelationInput
+  subtasks?: Prisma.SubtaskOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
 }
 
@@ -276,18 +283,18 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"Task"> | string | null
   status?: Prisma.EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFilter<"Task"> | $Enums.TaskVisibility
+  deadline?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   dateAssigned?: Prisma.DateTimeFilter<"Task"> | Date | string
   dateModified?: Prisma.DateTimeFilter<"Task"> | Date | string
   dateFinished?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
-  parentId?: Prisma.StringNullableFilter<"Task"> | string | null
   workspaceId?: Prisma.StringFilter<"Task"> | string
   creatorId?: Prisma.StringFilter<"Task"> | string
-  parent?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
-  subtasks?: Prisma.TaskListRelationFilter
+  assignedUserId?: Prisma.StringNullableFilter<"Task"> | string | null
   workspace?: Prisma.XOR<Prisma.WorkspaceScalarRelationFilter, Prisma.WorkspaceWhereInput>
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  assignments?: Prisma.TaskAssignmentListRelationFilter
+  assignedUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  subtasks?: Prisma.SubtaskListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
 }, "id">
 
@@ -297,13 +304,14 @@ export type TaskOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
+  deadline?: Prisma.SortOrderInput | Prisma.SortOrder
   dateAssigned?: Prisma.SortOrder
   dateModified?: Prisma.SortOrder
   dateFinished?: Prisma.SortOrderInput | Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   creatorId?: Prisma.SortOrder
+  assignedUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TaskCountOrderByAggregateInput
   _max?: Prisma.TaskMaxOrderByAggregateInput
   _min?: Prisma.TaskMinOrderByAggregateInput
@@ -318,13 +326,14 @@ export type TaskScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   status?: Prisma.EnumTaskStatusWithAggregatesFilter<"Task"> | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityWithAggregatesFilter<"Task"> | $Enums.TaskVisibility
+  deadline?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
   dateAssigned?: Prisma.DateTimeWithAggregatesFilter<"Task"> | Date | string
   dateModified?: Prisma.DateTimeWithAggregatesFilter<"Task"> | Date | string
   dateFinished?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
-  parentId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   workspaceId?: Prisma.StringWithAggregatesFilter<"Task"> | string
   creatorId?: Prisma.StringWithAggregatesFilter<"Task"> | string
+  assignedUserId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
 }
 
 export type TaskCreateInput = {
@@ -333,15 +342,15 @@ export type TaskCreateInput = {
   description?: string | null
   status?: $Enums.TaskStatus
   visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
   dateAssigned?: Date | string
   dateModified?: Date | string
   dateFinished?: Date | string | null
   deletedAt?: Date | string | null
-  parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
-  subtasks?: Prisma.TaskCreateNestedManyWithoutParentInput
   workspace: Prisma.WorkspaceCreateNestedOneWithoutTasksInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
-  assignments?: Prisma.TaskAssignmentCreateNestedManyWithoutTaskInput
+  assignedUser?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
+  subtasks?: Prisma.SubtaskCreateNestedManyWithoutParentTaskInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTaskInput
 }
 
@@ -351,15 +360,15 @@ export type TaskUncheckedCreateInput = {
   description?: string | null
   status?: $Enums.TaskStatus
   visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
   dateAssigned?: Date | string
   dateModified?: Date | string
   dateFinished?: Date | string | null
   deletedAt?: Date | string | null
-  parentId?: string | null
   workspaceId: string
   creatorId: string
-  subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
-  assignments?: Prisma.TaskAssignmentUncheckedCreateNestedManyWithoutTaskInput
+  assignedUserId?: string | null
+  subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutParentTaskInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTaskInput
 }
 
@@ -369,15 +378,15 @@ export type TaskUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
-  subtasks?: Prisma.TaskUpdateManyWithoutParentNestedInput
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutTasksNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
-  assignments?: Prisma.TaskAssignmentUpdateManyWithoutTaskNestedInput
+  assignedUser?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
+  subtasks?: Prisma.SubtaskUpdateManyWithoutParentTaskNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutTaskNestedInput
 }
 
@@ -387,15 +396,15 @@ export type TaskUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
-  subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
-  assignments?: Prisma.TaskAssignmentUncheckedUpdateManyWithoutTaskNestedInput
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutParentTaskNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTaskNestedInput
 }
 
@@ -405,13 +414,14 @@ export type TaskCreateManyInput = {
   description?: string | null
   status?: $Enums.TaskStatus
   visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
   dateAssigned?: Date | string
   dateModified?: Date | string
   dateFinished?: Date | string | null
   deletedAt?: Date | string | null
-  parentId?: string | null
   workspaceId: string
   creatorId: string
+  assignedUserId?: string | null
 }
 
 export type TaskUpdateManyMutationInput = {
@@ -420,6 +430,7 @@ export type TaskUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -432,13 +443,14 @@ export type TaskUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TaskListRelationFilter = {
@@ -451,24 +463,20 @@ export type TaskOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type TaskNullableScalarRelationFilter = {
-  is?: Prisma.TaskWhereInput | null
-  isNot?: Prisma.TaskWhereInput | null
-}
-
 export type TaskCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
+  deadline?: Prisma.SortOrder
   dateAssigned?: Prisma.SortOrder
   dateModified?: Prisma.SortOrder
   dateFinished?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
-  parentId?: Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   creatorId?: Prisma.SortOrder
+  assignedUserId?: Prisma.SortOrder
 }
 
 export type TaskMaxOrderByAggregateInput = {
@@ -477,13 +485,14 @@ export type TaskMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
+  deadline?: Prisma.SortOrder
   dateAssigned?: Prisma.SortOrder
   dateModified?: Prisma.SortOrder
   dateFinished?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
-  parentId?: Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   creatorId?: Prisma.SortOrder
+  assignedUserId?: Prisma.SortOrder
 }
 
 export type TaskMinOrderByAggregateInput = {
@@ -492,18 +501,24 @@ export type TaskMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
+  deadline?: Prisma.SortOrder
   dateAssigned?: Prisma.SortOrder
   dateModified?: Prisma.SortOrder
   dateFinished?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
-  parentId?: Prisma.SortOrder
   workspaceId?: Prisma.SortOrder
   creatorId?: Prisma.SortOrder
+  assignedUserId?: Prisma.SortOrder
 }
 
 export type TaskScalarRelationFilter = {
   is?: Prisma.TaskWhereInput
   isNot?: Prisma.TaskWhereInput
+}
+
+export type TaskNullableScalarRelationFilter = {
+  is?: Prisma.TaskWhereInput | null
+  isNot?: Prisma.TaskWhereInput | null
 }
 
 export type TaskCreateNestedManyWithoutCreatorInput = {
@@ -513,10 +528,24 @@ export type TaskCreateNestedManyWithoutCreatorInput = {
   connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
 }
 
+export type TaskCreateNestedManyWithoutAssignedUserInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutAssignedUserInput, Prisma.TaskUncheckedCreateWithoutAssignedUserInput> | Prisma.TaskCreateWithoutAssignedUserInput[] | Prisma.TaskUncheckedCreateWithoutAssignedUserInput[]
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutAssignedUserInput | Prisma.TaskCreateOrConnectWithoutAssignedUserInput[]
+  createMany?: Prisma.TaskCreateManyAssignedUserInputEnvelope
+  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+}
+
 export type TaskUncheckedCreateNestedManyWithoutCreatorInput = {
   create?: Prisma.XOR<Prisma.TaskCreateWithoutCreatorInput, Prisma.TaskUncheckedCreateWithoutCreatorInput> | Prisma.TaskCreateWithoutCreatorInput[] | Prisma.TaskUncheckedCreateWithoutCreatorInput[]
   connectOrCreate?: Prisma.TaskCreateOrConnectWithoutCreatorInput | Prisma.TaskCreateOrConnectWithoutCreatorInput[]
   createMany?: Prisma.TaskCreateManyCreatorInputEnvelope
+  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+}
+
+export type TaskUncheckedCreateNestedManyWithoutAssignedUserInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutAssignedUserInput, Prisma.TaskUncheckedCreateWithoutAssignedUserInput> | Prisma.TaskCreateWithoutAssignedUserInput[] | Prisma.TaskUncheckedCreateWithoutAssignedUserInput[]
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutAssignedUserInput | Prisma.TaskCreateOrConnectWithoutAssignedUserInput[]
+  createMany?: Prisma.TaskCreateManyAssignedUserInputEnvelope
   connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
 }
 
@@ -534,6 +563,20 @@ export type TaskUpdateManyWithoutCreatorNestedInput = {
   deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
 }
 
+export type TaskUpdateManyWithoutAssignedUserNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutAssignedUserInput, Prisma.TaskUncheckedCreateWithoutAssignedUserInput> | Prisma.TaskCreateWithoutAssignedUserInput[] | Prisma.TaskUncheckedCreateWithoutAssignedUserInput[]
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutAssignedUserInput | Prisma.TaskCreateOrConnectWithoutAssignedUserInput[]
+  upsert?: Prisma.TaskUpsertWithWhereUniqueWithoutAssignedUserInput | Prisma.TaskUpsertWithWhereUniqueWithoutAssignedUserInput[]
+  createMany?: Prisma.TaskCreateManyAssignedUserInputEnvelope
+  set?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  disconnect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  delete?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  update?: Prisma.TaskUpdateWithWhereUniqueWithoutAssignedUserInput | Prisma.TaskUpdateWithWhereUniqueWithoutAssignedUserInput[]
+  updateMany?: Prisma.TaskUpdateManyWithWhereWithoutAssignedUserInput | Prisma.TaskUpdateManyWithWhereWithoutAssignedUserInput[]
+  deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
+}
+
 export type TaskUncheckedUpdateManyWithoutCreatorNestedInput = {
   create?: Prisma.XOR<Prisma.TaskCreateWithoutCreatorInput, Prisma.TaskUncheckedCreateWithoutCreatorInput> | Prisma.TaskCreateWithoutCreatorInput[] | Prisma.TaskUncheckedCreateWithoutCreatorInput[]
   connectOrCreate?: Prisma.TaskCreateOrConnectWithoutCreatorInput | Prisma.TaskCreateOrConnectWithoutCreatorInput[]
@@ -545,6 +588,20 @@ export type TaskUncheckedUpdateManyWithoutCreatorNestedInput = {
   connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
   update?: Prisma.TaskUpdateWithWhereUniqueWithoutCreatorInput | Prisma.TaskUpdateWithWhereUniqueWithoutCreatorInput[]
   updateMany?: Prisma.TaskUpdateManyWithWhereWithoutCreatorInput | Prisma.TaskUpdateManyWithWhereWithoutCreatorInput[]
+  deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
+}
+
+export type TaskUncheckedUpdateManyWithoutAssignedUserNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutAssignedUserInput, Prisma.TaskUncheckedCreateWithoutAssignedUserInput> | Prisma.TaskCreateWithoutAssignedUserInput[] | Prisma.TaskUncheckedCreateWithoutAssignedUserInput[]
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutAssignedUserInput | Prisma.TaskCreateOrConnectWithoutAssignedUserInput[]
+  upsert?: Prisma.TaskUpsertWithWhereUniqueWithoutAssignedUserInput | Prisma.TaskUpsertWithWhereUniqueWithoutAssignedUserInput[]
+  createMany?: Prisma.TaskCreateManyAssignedUserInputEnvelope
+  set?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  disconnect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  delete?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  update?: Prisma.TaskUpdateWithWhereUniqueWithoutAssignedUserInput | Prisma.TaskUpdateWithWhereUniqueWithoutAssignedUserInput[]
+  updateMany?: Prisma.TaskUpdateManyWithWhereWithoutAssignedUserInput | Prisma.TaskUpdateManyWithWhereWithoutAssignedUserInput[]
   deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
 }
 
@@ -590,26 +647,6 @@ export type TaskUncheckedUpdateManyWithoutWorkspaceNestedInput = {
   deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
 }
 
-export type TaskCreateNestedOneWithoutSubtasksInput = {
-  create?: Prisma.XOR<Prisma.TaskCreateWithoutSubtasksInput, Prisma.TaskUncheckedCreateWithoutSubtasksInput>
-  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutSubtasksInput
-  connect?: Prisma.TaskWhereUniqueInput
-}
-
-export type TaskCreateNestedManyWithoutParentInput = {
-  create?: Prisma.XOR<Prisma.TaskCreateWithoutParentInput, Prisma.TaskUncheckedCreateWithoutParentInput> | Prisma.TaskCreateWithoutParentInput[] | Prisma.TaskUncheckedCreateWithoutParentInput[]
-  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutParentInput | Prisma.TaskCreateOrConnectWithoutParentInput[]
-  createMany?: Prisma.TaskCreateManyParentInputEnvelope
-  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
-}
-
-export type TaskUncheckedCreateNestedManyWithoutParentInput = {
-  create?: Prisma.XOR<Prisma.TaskCreateWithoutParentInput, Prisma.TaskUncheckedCreateWithoutParentInput> | Prisma.TaskCreateWithoutParentInput[] | Prisma.TaskUncheckedCreateWithoutParentInput[]
-  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutParentInput | Prisma.TaskCreateOrConnectWithoutParentInput[]
-  createMany?: Prisma.TaskCreateManyParentInputEnvelope
-  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
-}
-
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
 }
@@ -626,56 +663,18 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
 }
 
-export type TaskUpdateOneWithoutSubtasksNestedInput = {
+export type TaskCreateNestedOneWithoutSubtasksInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutSubtasksInput, Prisma.TaskUncheckedCreateWithoutSubtasksInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutSubtasksInput
+  connect?: Prisma.TaskWhereUniqueInput
+}
+
+export type TaskUpdateOneRequiredWithoutSubtasksNestedInput = {
   create?: Prisma.XOR<Prisma.TaskCreateWithoutSubtasksInput, Prisma.TaskUncheckedCreateWithoutSubtasksInput>
   connectOrCreate?: Prisma.TaskCreateOrConnectWithoutSubtasksInput
   upsert?: Prisma.TaskUpsertWithoutSubtasksInput
-  disconnect?: Prisma.TaskWhereInput | boolean
-  delete?: Prisma.TaskWhereInput | boolean
   connect?: Prisma.TaskWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutSubtasksInput, Prisma.TaskUpdateWithoutSubtasksInput>, Prisma.TaskUncheckedUpdateWithoutSubtasksInput>
-}
-
-export type TaskUpdateManyWithoutParentNestedInput = {
-  create?: Prisma.XOR<Prisma.TaskCreateWithoutParentInput, Prisma.TaskUncheckedCreateWithoutParentInput> | Prisma.TaskCreateWithoutParentInput[] | Prisma.TaskUncheckedCreateWithoutParentInput[]
-  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutParentInput | Prisma.TaskCreateOrConnectWithoutParentInput[]
-  upsert?: Prisma.TaskUpsertWithWhereUniqueWithoutParentInput | Prisma.TaskUpsertWithWhereUniqueWithoutParentInput[]
-  createMany?: Prisma.TaskCreateManyParentInputEnvelope
-  set?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
-  disconnect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
-  delete?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
-  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
-  update?: Prisma.TaskUpdateWithWhereUniqueWithoutParentInput | Prisma.TaskUpdateWithWhereUniqueWithoutParentInput[]
-  updateMany?: Prisma.TaskUpdateManyWithWhereWithoutParentInput | Prisma.TaskUpdateManyWithWhereWithoutParentInput[]
-  deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
-}
-
-export type TaskUncheckedUpdateManyWithoutParentNestedInput = {
-  create?: Prisma.XOR<Prisma.TaskCreateWithoutParentInput, Prisma.TaskUncheckedCreateWithoutParentInput> | Prisma.TaskCreateWithoutParentInput[] | Prisma.TaskUncheckedCreateWithoutParentInput[]
-  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutParentInput | Prisma.TaskCreateOrConnectWithoutParentInput[]
-  upsert?: Prisma.TaskUpsertWithWhereUniqueWithoutParentInput | Prisma.TaskUpsertWithWhereUniqueWithoutParentInput[]
-  createMany?: Prisma.TaskCreateManyParentInputEnvelope
-  set?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
-  disconnect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
-  delete?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
-  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
-  update?: Prisma.TaskUpdateWithWhereUniqueWithoutParentInput | Prisma.TaskUpdateWithWhereUniqueWithoutParentInput[]
-  updateMany?: Prisma.TaskUpdateManyWithWhereWithoutParentInput | Prisma.TaskUpdateManyWithWhereWithoutParentInput[]
-  deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
-}
-
-export type TaskCreateNestedOneWithoutAssignmentsInput = {
-  create?: Prisma.XOR<Prisma.TaskCreateWithoutAssignmentsInput, Prisma.TaskUncheckedCreateWithoutAssignmentsInput>
-  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutAssignmentsInput
-  connect?: Prisma.TaskWhereUniqueInput
-}
-
-export type TaskUpdateOneRequiredWithoutAssignmentsNestedInput = {
-  create?: Prisma.XOR<Prisma.TaskCreateWithoutAssignmentsInput, Prisma.TaskUncheckedCreateWithoutAssignmentsInput>
-  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutAssignmentsInput
-  upsert?: Prisma.TaskUpsertWithoutAssignmentsInput
-  connect?: Prisma.TaskWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutAssignmentsInput, Prisma.TaskUpdateWithoutAssignmentsInput>, Prisma.TaskUncheckedUpdateWithoutAssignmentsInput>
 }
 
 export type TaskCreateNestedOneWithoutAuditLogsInput = {
@@ -700,14 +699,14 @@ export type TaskCreateWithoutCreatorInput = {
   description?: string | null
   status?: $Enums.TaskStatus
   visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
   dateAssigned?: Date | string
   dateModified?: Date | string
   dateFinished?: Date | string | null
   deletedAt?: Date | string | null
-  parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
-  subtasks?: Prisma.TaskCreateNestedManyWithoutParentInput
   workspace: Prisma.WorkspaceCreateNestedOneWithoutTasksInput
-  assignments?: Prisma.TaskAssignmentCreateNestedManyWithoutTaskInput
+  assignedUser?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
+  subtasks?: Prisma.SubtaskCreateNestedManyWithoutParentTaskInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTaskInput
 }
 
@@ -717,14 +716,14 @@ export type TaskUncheckedCreateWithoutCreatorInput = {
   description?: string | null
   status?: $Enums.TaskStatus
   visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
   dateAssigned?: Date | string
   dateModified?: Date | string
   dateFinished?: Date | string | null
   deletedAt?: Date | string | null
-  parentId?: string | null
   workspaceId: string
-  subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
-  assignments?: Prisma.TaskAssignmentUncheckedCreateNestedManyWithoutTaskInput
+  assignedUserId?: string | null
+  subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutParentTaskInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTaskInput
 }
 
@@ -735,6 +734,51 @@ export type TaskCreateOrConnectWithoutCreatorInput = {
 
 export type TaskCreateManyCreatorInputEnvelope = {
   data: Prisma.TaskCreateManyCreatorInput | Prisma.TaskCreateManyCreatorInput[]
+  skipDuplicates?: boolean
+}
+
+export type TaskCreateWithoutAssignedUserInput = {
+  id?: string
+  title: string
+  description?: string | null
+  status?: $Enums.TaskStatus
+  visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
+  dateAssigned?: Date | string
+  dateModified?: Date | string
+  dateFinished?: Date | string | null
+  deletedAt?: Date | string | null
+  workspace: Prisma.WorkspaceCreateNestedOneWithoutTasksInput
+  creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
+  subtasks?: Prisma.SubtaskCreateNestedManyWithoutParentTaskInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTaskInput
+}
+
+export type TaskUncheckedCreateWithoutAssignedUserInput = {
+  id?: string
+  title: string
+  description?: string | null
+  status?: $Enums.TaskStatus
+  visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
+  dateAssigned?: Date | string
+  dateModified?: Date | string
+  dateFinished?: Date | string | null
+  deletedAt?: Date | string | null
+  workspaceId: string
+  creatorId: string
+  subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutParentTaskInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTaskInput
+}
+
+export type TaskCreateOrConnectWithoutAssignedUserInput = {
+  where: Prisma.TaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.TaskCreateWithoutAssignedUserInput, Prisma.TaskUncheckedCreateWithoutAssignedUserInput>
+}
+
+export type TaskCreateManyAssignedUserInputEnvelope = {
+  data: Prisma.TaskCreateManyAssignedUserInput | Prisma.TaskCreateManyAssignedUserInput[]
+  skipDuplicates?: boolean
 }
 
 export type TaskUpsertWithWhereUniqueWithoutCreatorInput = {
@@ -762,13 +806,30 @@ export type TaskScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"Task"> | string | null
   status?: Prisma.EnumTaskStatusFilter<"Task"> | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFilter<"Task"> | $Enums.TaskVisibility
+  deadline?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   dateAssigned?: Prisma.DateTimeFilter<"Task"> | Date | string
   dateModified?: Prisma.DateTimeFilter<"Task"> | Date | string
   dateFinished?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
-  parentId?: Prisma.StringNullableFilter<"Task"> | string | null
   workspaceId?: Prisma.StringFilter<"Task"> | string
   creatorId?: Prisma.StringFilter<"Task"> | string
+  assignedUserId?: Prisma.StringNullableFilter<"Task"> | string | null
+}
+
+export type TaskUpsertWithWhereUniqueWithoutAssignedUserInput = {
+  where: Prisma.TaskWhereUniqueInput
+  update: Prisma.XOR<Prisma.TaskUpdateWithoutAssignedUserInput, Prisma.TaskUncheckedUpdateWithoutAssignedUserInput>
+  create: Prisma.XOR<Prisma.TaskCreateWithoutAssignedUserInput, Prisma.TaskUncheckedCreateWithoutAssignedUserInput>
+}
+
+export type TaskUpdateWithWhereUniqueWithoutAssignedUserInput = {
+  where: Prisma.TaskWhereUniqueInput
+  data: Prisma.XOR<Prisma.TaskUpdateWithoutAssignedUserInput, Prisma.TaskUncheckedUpdateWithoutAssignedUserInput>
+}
+
+export type TaskUpdateManyWithWhereWithoutAssignedUserInput = {
+  where: Prisma.TaskScalarWhereInput
+  data: Prisma.XOR<Prisma.TaskUpdateManyMutationInput, Prisma.TaskUncheckedUpdateManyWithoutAssignedUserInput>
 }
 
 export type TaskCreateWithoutWorkspaceInput = {
@@ -777,14 +838,14 @@ export type TaskCreateWithoutWorkspaceInput = {
   description?: string | null
   status?: $Enums.TaskStatus
   visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
   dateAssigned?: Date | string
   dateModified?: Date | string
   dateFinished?: Date | string | null
   deletedAt?: Date | string | null
-  parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
-  subtasks?: Prisma.TaskCreateNestedManyWithoutParentInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
-  assignments?: Prisma.TaskAssignmentCreateNestedManyWithoutTaskInput
+  assignedUser?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
+  subtasks?: Prisma.SubtaskCreateNestedManyWithoutParentTaskInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTaskInput
 }
 
@@ -794,14 +855,14 @@ export type TaskUncheckedCreateWithoutWorkspaceInput = {
   description?: string | null
   status?: $Enums.TaskStatus
   visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
   dateAssigned?: Date | string
   dateModified?: Date | string
   dateFinished?: Date | string | null
   deletedAt?: Date | string | null
-  parentId?: string | null
   creatorId: string
-  subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
-  assignments?: Prisma.TaskAssignmentUncheckedCreateNestedManyWithoutTaskInput
+  assignedUserId?: string | null
+  subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutParentTaskInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTaskInput
 }
 
@@ -812,6 +873,7 @@ export type TaskCreateOrConnectWithoutWorkspaceInput = {
 
 export type TaskCreateManyWorkspaceInputEnvelope = {
   data: Prisma.TaskCreateManyWorkspaceInput | Prisma.TaskCreateManyWorkspaceInput[]
+  skipDuplicates?: boolean
 }
 
 export type TaskUpsertWithWhereUniqueWithoutWorkspaceInput = {
@@ -836,14 +898,14 @@ export type TaskCreateWithoutSubtasksInput = {
   description?: string | null
   status?: $Enums.TaskStatus
   visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
   dateAssigned?: Date | string
   dateModified?: Date | string
   dateFinished?: Date | string | null
   deletedAt?: Date | string | null
-  parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
   workspace: Prisma.WorkspaceCreateNestedOneWithoutTasksInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
-  assignments?: Prisma.TaskAssignmentCreateNestedManyWithoutTaskInput
+  assignedUser?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTaskInput
 }
 
@@ -853,63 +915,20 @@ export type TaskUncheckedCreateWithoutSubtasksInput = {
   description?: string | null
   status?: $Enums.TaskStatus
   visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
   dateAssigned?: Date | string
   dateModified?: Date | string
   dateFinished?: Date | string | null
   deletedAt?: Date | string | null
-  parentId?: string | null
   workspaceId: string
   creatorId: string
-  assignments?: Prisma.TaskAssignmentUncheckedCreateNestedManyWithoutTaskInput
+  assignedUserId?: string | null
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutSubtasksInput = {
   where: Prisma.TaskWhereUniqueInput
   create: Prisma.XOR<Prisma.TaskCreateWithoutSubtasksInput, Prisma.TaskUncheckedCreateWithoutSubtasksInput>
-}
-
-export type TaskCreateWithoutParentInput = {
-  id?: string
-  title: string
-  description?: string | null
-  status?: $Enums.TaskStatus
-  visibility?: $Enums.TaskVisibility
-  dateAssigned?: Date | string
-  dateModified?: Date | string
-  dateFinished?: Date | string | null
-  deletedAt?: Date | string | null
-  subtasks?: Prisma.TaskCreateNestedManyWithoutParentInput
-  workspace: Prisma.WorkspaceCreateNestedOneWithoutTasksInput
-  creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
-  assignments?: Prisma.TaskAssignmentCreateNestedManyWithoutTaskInput
-  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTaskInput
-}
-
-export type TaskUncheckedCreateWithoutParentInput = {
-  id?: string
-  title: string
-  description?: string | null
-  status?: $Enums.TaskStatus
-  visibility?: $Enums.TaskVisibility
-  dateAssigned?: Date | string
-  dateModified?: Date | string
-  dateFinished?: Date | string | null
-  deletedAt?: Date | string | null
-  workspaceId: string
-  creatorId: string
-  subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
-  assignments?: Prisma.TaskAssignmentUncheckedCreateNestedManyWithoutTaskInput
-  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTaskInput
-}
-
-export type TaskCreateOrConnectWithoutParentInput = {
-  where: Prisma.TaskWhereUniqueInput
-  create: Prisma.XOR<Prisma.TaskCreateWithoutParentInput, Prisma.TaskUncheckedCreateWithoutParentInput>
-}
-
-export type TaskCreateManyParentInputEnvelope = {
-  data: Prisma.TaskCreateManyParentInput | Prisma.TaskCreateManyParentInput[]
 }
 
 export type TaskUpsertWithoutSubtasksInput = {
@@ -929,14 +948,14 @@ export type TaskUpdateWithoutSubtasksInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutTasksNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
-  assignments?: Prisma.TaskAssignmentUpdateManyWithoutTaskNestedInput
+  assignedUser?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutTaskNestedInput
 }
 
@@ -946,114 +965,14 @@ export type TaskUncheckedUpdateWithoutSubtasksInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
-  assignments?: Prisma.TaskAssignmentUncheckedUpdateManyWithoutTaskNestedInput
-  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTaskNestedInput
-}
-
-export type TaskUpsertWithWhereUniqueWithoutParentInput = {
-  where: Prisma.TaskWhereUniqueInput
-  update: Prisma.XOR<Prisma.TaskUpdateWithoutParentInput, Prisma.TaskUncheckedUpdateWithoutParentInput>
-  create: Prisma.XOR<Prisma.TaskCreateWithoutParentInput, Prisma.TaskUncheckedCreateWithoutParentInput>
-}
-
-export type TaskUpdateWithWhereUniqueWithoutParentInput = {
-  where: Prisma.TaskWhereUniqueInput
-  data: Prisma.XOR<Prisma.TaskUpdateWithoutParentInput, Prisma.TaskUncheckedUpdateWithoutParentInput>
-}
-
-export type TaskUpdateManyWithWhereWithoutParentInput = {
-  where: Prisma.TaskScalarWhereInput
-  data: Prisma.XOR<Prisma.TaskUpdateManyMutationInput, Prisma.TaskUncheckedUpdateManyWithoutParentInput>
-}
-
-export type TaskCreateWithoutAssignmentsInput = {
-  id?: string
-  title: string
-  description?: string | null
-  status?: $Enums.TaskStatus
-  visibility?: $Enums.TaskVisibility
-  dateAssigned?: Date | string
-  dateModified?: Date | string
-  dateFinished?: Date | string | null
-  deletedAt?: Date | string | null
-  parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
-  subtasks?: Prisma.TaskCreateNestedManyWithoutParentInput
-  workspace: Prisma.WorkspaceCreateNestedOneWithoutTasksInput
-  creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
-  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutTaskInput
-}
-
-export type TaskUncheckedCreateWithoutAssignmentsInput = {
-  id?: string
-  title: string
-  description?: string | null
-  status?: $Enums.TaskStatus
-  visibility?: $Enums.TaskVisibility
-  dateAssigned?: Date | string
-  dateModified?: Date | string
-  dateFinished?: Date | string | null
-  deletedAt?: Date | string | null
-  parentId?: string | null
-  workspaceId: string
-  creatorId: string
-  subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
-  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutTaskInput
-}
-
-export type TaskCreateOrConnectWithoutAssignmentsInput = {
-  where: Prisma.TaskWhereUniqueInput
-  create: Prisma.XOR<Prisma.TaskCreateWithoutAssignmentsInput, Prisma.TaskUncheckedCreateWithoutAssignmentsInput>
-}
-
-export type TaskUpsertWithoutAssignmentsInput = {
-  update: Prisma.XOR<Prisma.TaskUpdateWithoutAssignmentsInput, Prisma.TaskUncheckedUpdateWithoutAssignmentsInput>
-  create: Prisma.XOR<Prisma.TaskCreateWithoutAssignmentsInput, Prisma.TaskUncheckedCreateWithoutAssignmentsInput>
-  where?: Prisma.TaskWhereInput
-}
-
-export type TaskUpdateToOneWithWhereWithoutAssignmentsInput = {
-  where?: Prisma.TaskWhereInput
-  data: Prisma.XOR<Prisma.TaskUpdateWithoutAssignmentsInput, Prisma.TaskUncheckedUpdateWithoutAssignmentsInput>
-}
-
-export type TaskUpdateWithoutAssignmentsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
-  visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
-  dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
-  subtasks?: Prisma.TaskUpdateManyWithoutParentNestedInput
-  workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutTasksNestedInput
-  creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
-  auditLogs?: Prisma.AuditLogUpdateManyWithoutTaskNestedInput
-}
-
-export type TaskUncheckedUpdateWithoutAssignmentsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
-  visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
-  dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
-  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
-  subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTaskNestedInput
 }
 
@@ -1063,15 +982,15 @@ export type TaskCreateWithoutAuditLogsInput = {
   description?: string | null
   status?: $Enums.TaskStatus
   visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
   dateAssigned?: Date | string
   dateModified?: Date | string
   dateFinished?: Date | string | null
   deletedAt?: Date | string | null
-  parent?: Prisma.TaskCreateNestedOneWithoutSubtasksInput
-  subtasks?: Prisma.TaskCreateNestedManyWithoutParentInput
   workspace: Prisma.WorkspaceCreateNestedOneWithoutTasksInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
-  assignments?: Prisma.TaskAssignmentCreateNestedManyWithoutTaskInput
+  assignedUser?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
+  subtasks?: Prisma.SubtaskCreateNestedManyWithoutParentTaskInput
 }
 
 export type TaskUncheckedCreateWithoutAuditLogsInput = {
@@ -1080,15 +999,15 @@ export type TaskUncheckedCreateWithoutAuditLogsInput = {
   description?: string | null
   status?: $Enums.TaskStatus
   visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
   dateAssigned?: Date | string
   dateModified?: Date | string
   dateFinished?: Date | string | null
   deletedAt?: Date | string | null
-  parentId?: string | null
   workspaceId: string
   creatorId: string
-  subtasks?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
-  assignments?: Prisma.TaskAssignmentUncheckedCreateNestedManyWithoutTaskInput
+  assignedUserId?: string | null
+  subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutParentTaskInput
 }
 
 export type TaskCreateOrConnectWithoutAuditLogsInput = {
@@ -1113,15 +1032,15 @@ export type TaskUpdateWithoutAuditLogsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
-  subtasks?: Prisma.TaskUpdateManyWithoutParentNestedInput
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutTasksNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
-  assignments?: Prisma.TaskAssignmentUpdateManyWithoutTaskNestedInput
+  assignedUser?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
+  subtasks?: Prisma.SubtaskUpdateManyWithoutParentTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutAuditLogsInput = {
@@ -1130,15 +1049,15 @@ export type TaskUncheckedUpdateWithoutAuditLogsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
-  subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
-  assignments?: Prisma.TaskAssignmentUncheckedUpdateManyWithoutTaskNestedInput
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutParentTaskNestedInput
 }
 
 export type TaskCreateManyCreatorInput = {
@@ -1147,12 +1066,28 @@ export type TaskCreateManyCreatorInput = {
   description?: string | null
   status?: $Enums.TaskStatus
   visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
   dateAssigned?: Date | string
   dateModified?: Date | string
   dateFinished?: Date | string | null
   deletedAt?: Date | string | null
-  parentId?: string | null
   workspaceId: string
+  assignedUserId?: string | null
+}
+
+export type TaskCreateManyAssignedUserInput = {
+  id?: string
+  title: string
+  description?: string | null
+  status?: $Enums.TaskStatus
+  visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
+  dateAssigned?: Date | string
+  dateModified?: Date | string
+  dateFinished?: Date | string | null
+  deletedAt?: Date | string | null
+  workspaceId: string
+  creatorId: string
 }
 
 export type TaskUpdateWithoutCreatorInput = {
@@ -1161,14 +1096,14 @@ export type TaskUpdateWithoutCreatorInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
-  subtasks?: Prisma.TaskUpdateManyWithoutParentNestedInput
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutTasksNestedInput
-  assignments?: Prisma.TaskAssignmentUpdateManyWithoutTaskNestedInput
+  assignedUser?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
+  subtasks?: Prisma.SubtaskUpdateManyWithoutParentTaskNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutTaskNestedInput
 }
 
@@ -1178,14 +1113,14 @@ export type TaskUncheckedUpdateWithoutCreatorInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
-  subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
-  assignments?: Prisma.TaskAssignmentUncheckedUpdateManyWithoutTaskNestedInput
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutParentTaskNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTaskNestedInput
 }
 
@@ -1195,12 +1130,62 @@ export type TaskUncheckedUpdateManyWithoutCreatorInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type TaskUpdateWithoutAssignedUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutTasksNestedInput
+  creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
+  subtasks?: Prisma.SubtaskUpdateManyWithoutParentTaskNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutTaskNestedInput
+}
+
+export type TaskUncheckedUpdateWithoutAssignedUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutParentTaskNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTaskNestedInput
+}
+
+export type TaskUncheckedUpdateManyWithoutAssignedUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type TaskCreateManyWorkspaceInput = {
@@ -1209,12 +1194,13 @@ export type TaskCreateManyWorkspaceInput = {
   description?: string | null
   status?: $Enums.TaskStatus
   visibility?: $Enums.TaskVisibility
+  deadline?: Date | string | null
   dateAssigned?: Date | string
   dateModified?: Date | string
   dateFinished?: Date | string | null
   deletedAt?: Date | string | null
-  parentId?: string | null
   creatorId: string
+  assignedUserId?: string | null
 }
 
 export type TaskUpdateWithoutWorkspaceInput = {
@@ -1223,14 +1209,14 @@ export type TaskUpdateWithoutWorkspaceInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parent?: Prisma.TaskUpdateOneWithoutSubtasksNestedInput
-  subtasks?: Prisma.TaskUpdateManyWithoutParentNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
-  assignments?: Prisma.TaskAssignmentUpdateManyWithoutTaskNestedInput
+  assignedUser?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
+  subtasks?: Prisma.SubtaskUpdateManyWithoutParentTaskNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutTaskNestedInput
 }
 
@@ -1240,14 +1226,14 @@ export type TaskUncheckedUpdateWithoutWorkspaceInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
-  subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
-  assignments?: Prisma.TaskAssignmentUncheckedUpdateManyWithoutTaskNestedInput
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutParentTaskNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTaskNestedInput
 }
 
@@ -1257,74 +1243,13 @@ export type TaskUncheckedUpdateManyWithoutWorkspaceInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
   visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
+  deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
-}
-
-export type TaskCreateManyParentInput = {
-  id?: string
-  title: string
-  description?: string | null
-  status?: $Enums.TaskStatus
-  visibility?: $Enums.TaskVisibility
-  dateAssigned?: Date | string
-  dateModified?: Date | string
-  dateFinished?: Date | string | null
-  deletedAt?: Date | string | null
-  workspaceId: string
-  creatorId: string
-}
-
-export type TaskUpdateWithoutParentInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
-  visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
-  dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  subtasks?: Prisma.TaskUpdateManyWithoutParentNestedInput
-  workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutTasksNestedInput
-  creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
-  assignments?: Prisma.TaskAssignmentUpdateManyWithoutTaskNestedInput
-  auditLogs?: Prisma.AuditLogUpdateManyWithoutTaskNestedInput
-}
-
-export type TaskUncheckedUpdateWithoutParentInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
-  visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
-  dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
-  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
-  subtasks?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
-  assignments?: Prisma.TaskAssignmentUncheckedUpdateManyWithoutTaskNestedInput
-  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutTaskNestedInput
-}
-
-export type TaskUncheckedUpdateManyWithoutParentInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
-  visibility?: Prisma.EnumTaskVisibilityFieldUpdateOperationsInput | $Enums.TaskVisibility
-  dateAssigned?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  dateModified?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  dateFinished?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
-  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1334,13 +1259,11 @@ export type TaskUncheckedUpdateManyWithoutParentInput = {
 
 export type TaskCountOutputType = {
   subtasks: number
-  assignments: number
   auditLogs: number
 }
 
 export type TaskCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subtasks?: boolean | TaskCountOutputTypeCountSubtasksArgs
-  assignments?: boolean | TaskCountOutputTypeCountAssignmentsArgs
   auditLogs?: boolean | TaskCountOutputTypeCountAuditLogsArgs
 }
 
@@ -1358,14 +1281,7 @@ export type TaskCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
  * TaskCountOutputType without action
  */
 export type TaskCountOutputTypeCountSubtasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.TaskWhereInput
-}
-
-/**
- * TaskCountOutputType without action
- */
-export type TaskCountOutputTypeCountAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.TaskAssignmentWhereInput
+  where?: Prisma.SubtaskWhereInput
 }
 
 /**
@@ -1382,18 +1298,18 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   description?: boolean
   status?: boolean
   visibility?: boolean
+  deadline?: boolean
   dateAssigned?: boolean
   dateModified?: boolean
   dateFinished?: boolean
   deletedAt?: boolean
-  parentId?: boolean
   workspaceId?: boolean
   creatorId?: boolean
-  parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
-  subtasks?: boolean | Prisma.Task$subtasksArgs<ExtArgs>
+  assignedUserId?: boolean
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  assignments?: boolean | Prisma.Task$assignmentsArgs<ExtArgs>
+  assignedUser?: boolean | Prisma.Task$assignedUserArgs<ExtArgs>
+  subtasks?: boolean | Prisma.Task$subtasksArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Task$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
@@ -1404,16 +1320,17 @@ export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   status?: boolean
   visibility?: boolean
+  deadline?: boolean
   dateAssigned?: boolean
   dateModified?: boolean
   dateFinished?: boolean
   deletedAt?: boolean
-  parentId?: boolean
   workspaceId?: boolean
   creatorId?: boolean
-  parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
+  assignedUserId?: boolean
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  assignedUser?: boolean | Prisma.Task$assignedUserArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
 
 export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1422,16 +1339,17 @@ export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   status?: boolean
   visibility?: boolean
+  deadline?: boolean
   dateAssigned?: boolean
   dateModified?: boolean
   dateFinished?: boolean
   deletedAt?: boolean
-  parentId?: boolean
   workspaceId?: boolean
   creatorId?: boolean
-  parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
+  assignedUserId?: boolean
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  assignedUser?: boolean | Prisma.Task$assignedUserArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
 
 export type TaskSelectScalar = {
@@ -1440,44 +1358,43 @@ export type TaskSelectScalar = {
   description?: boolean
   status?: boolean
   visibility?: boolean
+  deadline?: boolean
   dateAssigned?: boolean
   dateModified?: boolean
   dateFinished?: boolean
   deletedAt?: boolean
-  parentId?: boolean
   workspaceId?: boolean
   creatorId?: boolean
+  assignedUserId?: boolean
 }
 
-export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "status" | "visibility" | "dateAssigned" | "dateModified" | "dateFinished" | "deletedAt" | "parentId" | "workspaceId" | "creatorId", ExtArgs["result"]["task"]>
+export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "status" | "visibility" | "deadline" | "dateAssigned" | "dateModified" | "dateFinished" | "deletedAt" | "workspaceId" | "creatorId" | "assignedUserId", ExtArgs["result"]["task"]>
 export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
-  subtasks?: boolean | Prisma.Task$subtasksArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  assignments?: boolean | Prisma.Task$assignmentsArgs<ExtArgs>
+  assignedUser?: boolean | Prisma.Task$assignedUserArgs<ExtArgs>
+  subtasks?: boolean | Prisma.Task$subtasksArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Task$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TaskIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  assignedUser?: boolean | Prisma.Task$assignedUserArgs<ExtArgs>
 }
 export type TaskIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  assignedUser?: boolean | Prisma.Task$assignedUserArgs<ExtArgs>
 }
 
 export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Task"
   objects: {
-    parent: Prisma.$TaskPayload<ExtArgs> | null
-    subtasks: Prisma.$TaskPayload<ExtArgs>[]
     workspace: Prisma.$WorkspacePayload<ExtArgs>
     creator: Prisma.$UserPayload<ExtArgs>
-    assignments: Prisma.$TaskAssignmentPayload<ExtArgs>[]
+    assignedUser: Prisma.$UserPayload<ExtArgs> | null
+    subtasks: Prisma.$SubtaskPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1486,13 +1403,14 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     description: string | null
     status: $Enums.TaskStatus
     visibility: $Enums.TaskVisibility
+    deadline: Date | null
     dateAssigned: Date
     dateModified: Date
     dateFinished: Date | null
     deletedAt: Date | null
-    parentId: string | null
     workspaceId: string
     creatorId: string
+    assignedUserId: string | null
   }, ExtArgs["result"]["task"]>
   composites: {}
 }
@@ -1887,11 +1805,10 @@ readonly fields: TaskFieldRefs;
  */
 export interface Prisma__TaskClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  parent<T extends Prisma.Task$parentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$parentArgs<ExtArgs>>): Prisma.Prisma__TaskClient<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  subtasks<T extends Prisma.Task$subtasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$subtasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workspace<T extends Prisma.WorkspaceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkspaceDefaultArgs<ExtArgs>>): Prisma.Prisma__WorkspaceClient<runtime.Types.Result.GetResult<Prisma.$WorkspacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   creator<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  assignments<T extends Prisma.Task$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedUser<T extends Prisma.Task$assignedUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$assignedUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  subtasks<T extends Prisma.Task$subtasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$subtasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubtaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.Task$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1927,13 +1844,14 @@ export interface TaskFieldRefs {
   readonly description: Prisma.FieldRef<"Task", 'String'>
   readonly status: Prisma.FieldRef<"Task", 'TaskStatus'>
   readonly visibility: Prisma.FieldRef<"Task", 'TaskVisibility'>
+  readonly deadline: Prisma.FieldRef<"Task", 'DateTime'>
   readonly dateAssigned: Prisma.FieldRef<"Task", 'DateTime'>
   readonly dateModified: Prisma.FieldRef<"Task", 'DateTime'>
   readonly dateFinished: Prisma.FieldRef<"Task", 'DateTime'>
   readonly deletedAt: Prisma.FieldRef<"Task", 'DateTime'>
-  readonly parentId: Prisma.FieldRef<"Task", 'String'>
   readonly workspaceId: Prisma.FieldRef<"Task", 'String'>
   readonly creatorId: Prisma.FieldRef<"Task", 'String'>
+  readonly assignedUserId: Prisma.FieldRef<"Task", 'String'>
 }
     
 
@@ -2163,6 +2081,7 @@ export type TaskCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * The data used to create many Tasks.
    */
   data: Prisma.TaskCreateManyInput | Prisma.TaskCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -2181,6 +2100,7 @@ export type TaskCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    * The data used to create many Tasks.
    */
   data: Prisma.TaskCreateManyInput | Prisma.TaskCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */
@@ -2328,22 +2248,22 @@ export type TaskDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
- * Task.parent
+ * Task.assignedUser
  */
-export type Task$parentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Task$assignedUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Task
+   * Select specific fields to fetch from the User
    */
-  select?: Prisma.TaskSelect<ExtArgs> | null
+  select?: Prisma.UserSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Task
+   * Omit specific fields from the User
    */
-  omit?: Prisma.TaskOmit<ExtArgs> | null
+  omit?: Prisma.UserOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.TaskInclude<ExtArgs> | null
-  where?: Prisma.TaskWhereInput
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**
@@ -2351,47 +2271,23 @@ export type Task$parentArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
  */
 export type Task$subtasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Task
+   * Select specific fields to fetch from the Subtask
    */
-  select?: Prisma.TaskSelect<ExtArgs> | null
+  select?: Prisma.SubtaskSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Task
+   * Omit specific fields from the Subtask
    */
-  omit?: Prisma.TaskOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.TaskInclude<ExtArgs> | null
-  where?: Prisma.TaskWhereInput
-  orderBy?: Prisma.TaskOrderByWithRelationInput | Prisma.TaskOrderByWithRelationInput[]
-  cursor?: Prisma.TaskWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[]
-}
-
-/**
- * Task.assignments
- */
-export type Task$assignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the TaskAssignment
-   */
-  select?: Prisma.TaskAssignmentSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the TaskAssignment
-   */
-  omit?: Prisma.TaskAssignmentOmit<ExtArgs> | null
+  omit?: Prisma.SubtaskOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.TaskAssignmentInclude<ExtArgs> | null
-  where?: Prisma.TaskAssignmentWhereInput
-  orderBy?: Prisma.TaskAssignmentOrderByWithRelationInput | Prisma.TaskAssignmentOrderByWithRelationInput[]
-  cursor?: Prisma.TaskAssignmentWhereUniqueInput
+  include?: Prisma.SubtaskInclude<ExtArgs> | null
+  where?: Prisma.SubtaskWhereInput
+  orderBy?: Prisma.SubtaskOrderByWithRelationInput | Prisma.SubtaskOrderByWithRelationInput[]
+  cursor?: Prisma.SubtaskWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.TaskAssignmentScalarFieldEnum | Prisma.TaskAssignmentScalarFieldEnum[]
+  distinct?: Prisma.SubtaskScalarFieldEnum | Prisma.SubtaskScalarFieldEnum[]
 }
 
 /**

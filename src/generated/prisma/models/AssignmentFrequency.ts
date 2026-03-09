@@ -551,6 +551,7 @@ export type AssignmentFrequencyCreateOrConnectWithoutAssignerInput = {
 
 export type AssignmentFrequencyCreateManyAssignerInputEnvelope = {
   data: Prisma.AssignmentFrequencyCreateManyAssignerInput | Prisma.AssignmentFrequencyCreateManyAssignerInput[]
+  skipDuplicates?: boolean
 }
 
 export type AssignmentFrequencyCreateWithoutAssigneeInput = {
@@ -576,6 +577,7 @@ export type AssignmentFrequencyCreateOrConnectWithoutAssigneeInput = {
 
 export type AssignmentFrequencyCreateManyAssigneeInputEnvelope = {
   data: Prisma.AssignmentFrequencyCreateManyAssigneeInput | Prisma.AssignmentFrequencyCreateManyAssigneeInput[]
+  skipDuplicates?: boolean
 }
 
 export type AssignmentFrequencyUpsertWithWhereUniqueWithoutAssignerInput = {
@@ -645,6 +647,7 @@ export type AssignmentFrequencyCreateOrConnectWithoutWorkspaceInput = {
 
 export type AssignmentFrequencyCreateManyWorkspaceInputEnvelope = {
   data: Prisma.AssignmentFrequencyCreateManyWorkspaceInput | Prisma.AssignmentFrequencyCreateManyWorkspaceInput[]
+  skipDuplicates?: boolean
 }
 
 export type AssignmentFrequencyUpsertWithWhereUniqueWithoutWorkspaceInput = {
@@ -1498,6 +1501,7 @@ export type AssignmentFrequencyCreateManyArgs<ExtArgs extends runtime.Types.Exte
    * The data used to create many AssignmentFrequencies.
    */
   data: Prisma.AssignmentFrequencyCreateManyInput | Prisma.AssignmentFrequencyCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1516,6 +1520,7 @@ export type AssignmentFrequencyCreateManyAndReturnArgs<ExtArgs extends runtime.T
    * The data used to create many AssignmentFrequencies.
    */
   data: Prisma.AssignmentFrequencyCreateManyInput | Prisma.AssignmentFrequencyCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

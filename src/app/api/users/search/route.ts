@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 // GET /api/users/search?q=abc&workspaceId=X
 // Smart suggestion algorithm:
 // 1. Query AssignmentFrequency for current user's frequent assignees
-// 2. Fuzzy-match User.email and User.username with LIKE
+// 2. Fuzzy-match User.email and User.username with LIKE (case-insensitive for PostgreSQL)
 // 3. Merge results with frequency-first priority
 export async function GET(request: Request) {
     const session = await getServerSession(authOptions);
@@ -19,7 +19,10 @@ export async function GET(request: Request) {
     const workspaceId = searchParams.get("workspaceId");
 
     if (!workspaceId) {
-        return NextResponse.json({ error: "workspaceId is required" }, { status: 400 });
+        return NextResponse.json(
+            { error: "workspaceId is required" },
+            { status: 400 }
+        );
     }
 
     const limit = 5;
@@ -31,13 +34,23 @@ export async function GET(request: Request) {
             workspaceId,
             ...(query
                 ? {
-                    assignee: {
-                        OR: [
-                            { username: { contains: query } },
-                            { email: { contains: query } },
-                        ],
-                    },
-                }
+                      assignee: {
+                          OR: [
+                              {
+                                  username: {
+                                      contains: query,
+                                      mode: "insensitive" as const,
+                                  },
+                              },
+                              {
+                                  email: {
+                                      contains: query,
+                                      mode: "insensitive" as const,
+                                  },
+                              },
+                          ],
+                      },
+                  }
                 : {}),
         },
         include: {
@@ -56,19 +69,34 @@ export async function GET(request: Request) {
         isFrequent: true,
     }));
 
-    // Step 2: Fill remaining slots with all users
+    // Step 2: Fill remaining slots with workspace members
     if (results.length < limit) {
         const remaining = limit - results.length;
         const searchUsers = await prisma.user.findMany({
             where: {
-                id: { notIn: [...Array.from(frequentIds), session.user.id] },
+                id: {
+                    notIn: [...Array.from(frequentIds), session.user.id],
+                },
+                memberships: {
+                    some: { workspaceId },
+                },
                 ...(query.length > 0
                     ? {
-                        OR: [
-                            { username: { contains: query } },
-                            { email: { contains: query } },
-                        ],
-                    }
+                          OR: [
+                              {
+                                  username: {
+                                      contains: query,
+                                      mode: "insensitive" as const,
+                                  },
+                              },
+                              {
+                                  email: {
+                                      contains: query,
+                                      mode: "insensitive" as const,
+                                  },
+                              },
+                          ],
+                      }
                     : {}),
             },
             select: { id: true, username: true, email: true },

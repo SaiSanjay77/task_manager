@@ -7,7 +7,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 interface Workspace {
     id: string;
     name: string;
+    inviteCode: string;
+    ownerId: string;
     _count: { tasks: number };
+    currentUserRole?: "ADMIN" | "MEMBER";
     currentUserStatus?: "PENDING" | "ACCEPTED";
 }
 
@@ -24,34 +27,41 @@ export default function Sidebar({
     const router = useRouter();
     const searchParams = useSearchParams();
     const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
-    const [pendingInvites, setPendingInvites] = useState<Workspace[]>([]);
     const [showNewWs, setShowNewWs] = useState(false);
     const [newWsName, setNewWsName] = useState("");
+    const [showJoin, setShowJoin] = useState(false);
+    const [joinCode, setJoinCode] = useState("");
+    const [joinError, setJoinError] = useState("");
+    const [copiedId, setCopiedId] = useState<string | null>(null);
     const [collapsed, setCollapsed] = useState(false);
-
-    useEffect(() => {
-        fetchWorkspaces();
-    }, []);
 
     const fetchWorkspaces = async () => {
         const res = await fetch("/api/workspaces");
         if (res.ok) {
             const data: Workspace[] = await res.json();
-            const accepted = data.filter((w) => w.currentUserStatus === "ACCEPTED");
-            const pending = data.filter((w) => w.currentUserStatus === "PENDING");
+            const accepted = data.filter(
+                (w) => w.currentUserStatus === "ACCEPTED"
+            );
 
             setWorkspaces(accepted);
-            setPendingInvites(pending);
 
-            // Auto-select first workspace if none selected or if active one is no longer in accepted
-            if ((!activeWorkspaceId || !accepted.find(w => w.id === activeWorkspaceId)) && accepted.length > 0) {
+            // Auto-select first workspace if none selected
+            if (
+                (!activeWorkspaceId ||
+                    !accepted.find((w) => w.id === activeWorkspaceId)) &&
+                accepted.length > 0
+            ) {
                 onWorkspaceChange(accepted[0].id);
             } else if (accepted.length === 0) {
-                // If they have no accepted workspaces, clear active
                 onWorkspaceChange("");
             }
         }
     };
+
+    useEffect(() => {
+        fetchWorkspaces();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const handleCreateWorkspace = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -70,23 +80,32 @@ export default function Sidebar({
         }
     };
 
-    const handleInviteAction = async (workspaceId: string, action: "ACCEPT" | "REJECT") => {
-        if (!session?.user?.id) return;
+    const handleJoinWorkspace = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setJoinError("");
+        if (!joinCode.trim()) return;
 
-        try {
-            const method = action === "ACCEPT" ? "PATCH" : "DELETE";
-            const res = await fetch(`/api/workspaces/${workspaceId}/members/${session.user.id}`, {
-                method,
-                headers: { "Content-Type": "application/json" },
-                body: action === "ACCEPT" ? JSON.stringify({ status: "ACCEPTED" }) : undefined,
-            });
+        const res = await fetch("/api/workspaces/join", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ inviteCode: joinCode.trim() }),
+        });
 
-            if (res.ok) {
-                fetchWorkspaces(); // Refresh the lists
-            }
-        } catch (e) {
-            console.error("Failed to action invite:", e);
+        const data = await res.json();
+
+        if (res.ok) {
+            setJoinCode("");
+            setShowJoin(false);
+            fetchWorkspaces();
+        } else {
+            setJoinError(data.error || "Failed to join workspace");
         }
+    };
+
+    const handleCopyInviteCode = (ws: Workspace) => {
+        navigator.clipboard.writeText(ws.inviteCode);
+        setCopiedId(ws.id);
+        setTimeout(() => setCopiedId(null), 2000);
     };
 
     const handleWorkspaceClick = (wsId: string) => {
@@ -95,6 +114,8 @@ export default function Sidebar({
         params.set("ws", wsId);
         router.push(`/dashboard?${params.toString()}`);
     };
+
+    const activeWs = workspaces.find((w) => w.id === activeWorkspaceId);
 
     return (
         <aside
@@ -154,81 +175,107 @@ export default function Sidebar({
 
             {!collapsed && (
                 <>
-                    {/* Pending Invites */}
-                    {pendingInvites.length > 0 && (
-                        <div style={sidebarStyles.section}>
-                            <div style={sidebarStyles.sectionHeader}>
-                                <span style={sidebarStyles.sectionTitle}>
-                                    Pending Invites
-                                </span>
-                            </div>
-                            <div style={sidebarStyles.wsList}>
-                                {pendingInvites.map((ws) => (
-                                    <div
-                                        key={ws.id}
-                                        style={{
-                                            ...sidebarStyles.wsItem,
-                                            background: "#FFF4E5",
-                                            color: "#B05D00",
-                                            fontWeight: 500,
-                                            flexDirection: "column",
-                                            alignItems: "stretch",
-                                            padding: "0.5rem",
-                                            gap: "0.5rem"
-                                        }}
-                                    >
-                                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                                            <span style={{ ...sidebarStyles.wsIcon, background: "#E57B00" }}>
-                                                {ws.name.charAt(0).toUpperCase()}
-                                            </span>
-                                            <span style={sidebarStyles.wsName}>
-                                                {ws.name}
-                                            </span>
-                                        </div>
-                                        <div style={{ display: "flex", gap: "0.25rem" }}>
-                                            <button
-                                                onClick={() => handleInviteAction(ws.id, "ACCEPT")}
-                                                style={sidebarStyles.acceptBtn}
-                                            >
-                                                Accept
-                                            </button>
-                                            <button
-                                                onClick={() => handleInviteAction(ws.id, "REJECT")}
-                                                style={sidebarStyles.rejectBtn}
-                                            >
-                                                Reject
-                                            </button>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
                     {/* Workspaces */}
                     <div style={sidebarStyles.section}>
                         <div style={sidebarStyles.sectionHeader}>
                             <span style={sidebarStyles.sectionTitle}>
                                 Workspaces
                             </span>
-                            <button
-                                onClick={() => setShowNewWs(!showNewWs)}
-                                style={sidebarStyles.addBtn}
-                                title="New workspace"
+                            <div
+                                style={{
+                                    display: "flex",
+                                    gap: "0.25rem",
+                                }}
                             >
-                                <svg
-                                    width="16"
-                                    height="16"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#6B7280"
-                                    strokeWidth="2"
+                                <button
+                                    onClick={() => {
+                                        setShowJoin(!showJoin);
+                                        setShowNewWs(false);
+                                    }}
+                                    style={sidebarStyles.addBtn}
+                                    title="Join workspace"
                                 >
-                                    <path d="M12 5v14M5 12h14" />
-                                </svg>
-                            </button>
+                                    <svg
+                                        width="16"
+                                        height="16"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="#6B7280"
+                                        strokeWidth="2"
+                                    >
+                                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                                        <polyline points="10 17 15 12 10 7" />
+                                        <line
+                                            x1="15"
+                                            y1="12"
+                                            x2="3"
+                                            y2="12"
+                                        />
+                                    </svg>
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        setShowNewWs(!showNewWs);
+                                        setShowJoin(false);
+                                    }}
+                                    style={sidebarStyles.addBtn}
+                                    title="New workspace"
+                                >
+                                    <svg
+                                        width="16"
+                                        height="16"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="#6B7280"
+                                        strokeWidth="2"
+                                    >
+                                        <path d="M12 5v14M5 12h14" />
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
 
+                        {/* Join Workspace Form */}
+                        {showJoin && (
+                            <div style={{ marginBottom: "0.5rem" }}>
+                                <form
+                                    onSubmit={handleJoinWorkspace}
+                                    style={sidebarStyles.newWsForm}
+                                >
+                                    <input
+                                        value={joinCode}
+                                        onChange={(e) =>
+                                            setJoinCode(e.target.value)
+                                        }
+                                        placeholder="Paste invite code"
+                                        style={sidebarStyles.newWsInput}
+                                        autoFocus
+                                    />
+                                    <button
+                                        type="submit"
+                                        style={{
+                                            ...sidebarStyles.newWsSubmit,
+                                            background: "#2D8A4E",
+                                        }}
+                                    >
+                                        Join
+                                    </button>
+                                </form>
+                                {joinError && (
+                                    <div
+                                        style={{
+                                            fontSize: "0.6875rem",
+                                            color: "#D93025",
+                                            padding: "0.25rem 0.5rem",
+                                        }}
+                                    >
+                                        {joinError}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Create Workspace Form */}
                         {showNewWs && (
                             <form
                                 onSubmit={handleCreateWorkspace}
@@ -254,35 +301,81 @@ export default function Sidebar({
 
                         <div style={sidebarStyles.wsList}>
                             {workspaces.map((ws) => (
-                                <button
-                                    key={ws.id}
-                                    onClick={() => handleWorkspaceClick(ws.id)}
-                                    style={{
-                                        ...sidebarStyles.wsItem,
-                                        background:
-                                            activeWorkspaceId === ws.id
-                                                ? "#E8F0FE"
-                                                : "transparent",
-                                        color:
-                                            activeWorkspaceId === ws.id
-                                                ? "#0056D2"
-                                                : "#1A1A2E",
-                                        fontWeight:
-                                            activeWorkspaceId === ws.id
-                                                ? 600
-                                                : 400,
-                                    }}
-                                >
-                                    <span style={sidebarStyles.wsIcon}>
-                                        {ws.name.charAt(0).toUpperCase()}
-                                    </span>
-                                    <span style={sidebarStyles.wsName}>
-                                        {ws.name}
-                                    </span>
-                                    <span style={sidebarStyles.wsCount}>
-                                        {ws._count.tasks}
-                                    </span>
-                                </button>
+                                <div key={ws.id}>
+                                    <button
+                                        onClick={() =>
+                                            handleWorkspaceClick(ws.id)
+                                        }
+                                        style={{
+                                            ...sidebarStyles.wsItem,
+                                            background:
+                                                activeWorkspaceId === ws.id
+                                                    ? "#E8F0FE"
+                                                    : "transparent",
+                                            color:
+                                                activeWorkspaceId === ws.id
+                                                    ? "#0056D2"
+                                                    : "#1A1A2E",
+                                            fontWeight:
+                                                activeWorkspaceId === ws.id
+                                                    ? 600
+                                                    : 400,
+                                        }}
+                                    >
+                                        <span style={sidebarStyles.wsIcon}>
+                                            {ws.name
+                                                .charAt(0)
+                                                .toUpperCase()}
+                                        </span>
+                                        <span style={sidebarStyles.wsName}>
+                                            {ws.name}
+                                        </span>
+                                        <span style={sidebarStyles.wsCount}>
+                                            {ws._count.tasks}
+                                        </span>
+                                    </button>
+                                    {/* Invite code row for active workspace admin */}
+                                    {activeWorkspaceId === ws.id &&
+                                        ws.currentUserRole === "ADMIN" && (
+                                            <div
+                                                style={
+                                                    sidebarStyles.inviteCodeRow
+                                                }
+                                            >
+                                                <span
+                                                    style={
+                                                        sidebarStyles.inviteLabel
+                                                    }
+                                                >
+                                                    Invite:
+                                                </span>
+                                                <code
+                                                    style={
+                                                        sidebarStyles.inviteCode
+                                                    }
+                                                >
+                                                    {ws.inviteCode.slice(0, 12)}
+                                                    ...
+                                                </code>
+                                                <button
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleCopyInviteCode(
+                                                            ws
+                                                        );
+                                                    }}
+                                                    style={
+                                                        sidebarStyles.copyBtn
+                                                    }
+                                                    title="Copy invite code"
+                                                >
+                                                    {copiedId === ws.id
+                                                        ? "✓"
+                                                        : "📋"}
+                                                </button>
+                                            </div>
+                                        )}
+                                </div>
                             ))}
                         </div>
                     </div>
@@ -319,6 +412,51 @@ export default function Sidebar({
                         </button>
                     </div>
 
+                    {/* Active workspace info */}
+                    {activeWs && (
+                        <div
+                            style={{
+                                padding: "0 0.75rem",
+                                marginBottom: "0.5rem",
+                            }}
+                        >
+                            <div style={sidebarStyles.wsInfoCard}>
+                                <div
+                                    style={{
+                                        fontSize: "0.6875rem",
+                                        color: "#6B7280",
+                                        fontWeight: 600,
+                                        textTransform: "uppercase",
+                                        letterSpacing: "0.05em",
+                                        marginBottom: "0.25rem",
+                                    }}
+                                >
+                                    Your Role
+                                </div>
+                                <span
+                                    style={{
+                                        fontSize: "0.75rem",
+                                        fontWeight: 600,
+                                        color:
+                                            activeWs.currentUserRole ===
+                                            "ADMIN"
+                                                ? "#0056D2"
+                                                : "#6B7280",
+                                        background:
+                                            activeWs.currentUserRole ===
+                                            "ADMIN"
+                                                ? "#E8F0FE"
+                                                : "#F3F4F6",
+                                        padding: "0.125rem 0.5rem",
+                                        borderRadius: 10,
+                                    }}
+                                >
+                                    {activeWs.currentUserRole}
+                                </span>
+                            </div>
+                        </div>
+                    )}
+
                     {/* User */}
                     <div style={sidebarStyles.userSection}>
                         <div style={sidebarStyles.userInfo}>
@@ -337,7 +475,9 @@ export default function Sidebar({
                             </div>
                         </div>
                         <button
-                            onClick={() => signOut({ callbackUrl: "/login" })}
+                            onClick={() =>
+                                signOut({ callbackUrl: "/login" })
+                            }
                             style={sidebarStyles.signOutBtn}
                             title="Sign out"
                         >
@@ -493,6 +633,39 @@ const sidebarStyles: Record<string, React.CSSProperties> = {
         minWidth: 20,
         textAlign: "center" as const,
     },
+    inviteCodeRow: {
+        display: "flex",
+        alignItems: "center",
+        gap: "0.375rem",
+        padding: "0.25rem 0.5rem 0.25rem 2.25rem",
+        fontSize: "0.6875rem",
+    },
+    inviteLabel: {
+        color: "#9CA3AF",
+        fontWeight: 500,
+    },
+    inviteCode: {
+        color: "#6B7280",
+        background: "#E5E7EB",
+        padding: "0.125rem 0.375rem",
+        borderRadius: 4,
+        fontSize: "0.625rem",
+        fontFamily: "monospace",
+    },
+    copyBtn: {
+        background: "none",
+        border: "none",
+        cursor: "pointer",
+        padding: 0,
+        fontSize: "0.6875rem",
+        lineHeight: 1,
+    },
+    wsInfoCard: {
+        background: "#fff",
+        border: "1px solid #E5E7EB",
+        borderRadius: "0.5rem",
+        padding: "0.5rem 0.75rem",
+    },
     navItem: {
         display: "flex",
         alignItems: "center",
@@ -562,29 +735,5 @@ const sidebarStyles: Record<string, React.CSSProperties> = {
         borderRadius: 4,
         display: "flex",
         flexShrink: 0,
-    },
-    acceptBtn: {
-        flex: 1,
-        padding: "0.375rem 0",
-        background: "#2D8A4E",
-        color: "#fff",
-        border: "none",
-        borderRadius: "0.375rem",
-        fontSize: "0.75rem",
-        fontWeight: 600,
-        cursor: "pointer",
-        textAlign: "center" as const,
-    },
-    rejectBtn: {
-        flex: 1,
-        padding: "0.375rem 0",
-        background: "transparent",
-        color: "#D93025",
-        border: "1px solid #D93025",
-        borderRadius: "0.375rem",
-        fontSize: "0.75rem",
-        fontWeight: 600,
-        cursor: "pointer",
-        textAlign: "center" as const,
     },
 };

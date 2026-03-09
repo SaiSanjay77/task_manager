@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 // ── Users ──
@@ -19,7 +19,8 @@ model User {
   ownedWorkspaces   Workspace[]           @relation("WorkspaceOwner")
   memberships       WorkspaceMember[]
   createdTasks      Task[]                @relation("TaskCreator")
-  assignments       TaskAssignment[]
+  assignedTasks     Task[]                @relation("TaskAssignee")
+  assignedSubtasks  Subtask[]             @relation("SubtaskAssignee")
   auditLogs         AuditLog[]
   assignedBy        AssignmentFrequency[] @relation("Assigner")
   assignedTo        AssignmentFrequency[] @relation("Assignee")
@@ -27,10 +28,11 @@ model User {
 
 // ── Workspaces / Teams ──
 model Workspace {
-  id        String   @id @default(cuid())
-  name      String
-  ownerId   String
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  name       String
+  inviteCode String   @unique @default(cuid())
+  ownerId    String
+  createdAt  DateTime @default(now())
 
   // Relations
   owner               User                  @relation("WorkspaceOwner", fields: [ownerId], references: [id])
@@ -55,7 +57,7 @@ model WorkspaceMember {
   userId      String
   workspaceId String
   role        WorkspaceRole @default(MEMBER)
-  status      MemberStatus  @default(PENDING)
+  status      MemberStatus  @default(ACCEPTED)
   joinedAt    DateTime      @default(now())
 
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -77,42 +79,47 @@ enum TaskVisibility {
 }
 
 model Task {
-  id           String         @id @default(cuid())
-  title        String
-  description  String?
-  status       TaskStatus     @default(TODO)
-  visibility   TaskVisibility @default(PUBLIC)
-  dateAssigned DateTime       @default(now())
-  dateModified DateTime       @updatedAt
-  dateFinished DateTime?
-  deletedAt    DateTime?
-
-  // Self-referencing for subtasks
-  parentId String?
-  parent   Task?   @relation("SubTasks", fields: [parentId], references: [id])
-  subtasks Task[]  @relation("SubTasks")
+  id             String         @id @default(cuid())
+  title          String
+  description    String?
+  status         TaskStatus     @default(TODO)
+  visibility     TaskVisibility @default(PUBLIC)
+  deadline       DateTime?
+  dateAssigned   DateTime       @default(now())
+  dateModified   DateTime       @updatedAt
+  dateFinished   DateTime?
+  deletedAt      DateTime?
 
   // Workspace & Creator
-  workspaceId String
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  creatorId   String
-  creator     User      @relation("TaskCreator", fields: [creatorId], references: [id])
+  workspaceId    String
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  creatorId      String
+  creator        User      @relation("TaskCreator", fields: [creatorId], references: [id])
 
-  // Many-to-many assignments
-  assignments TaskAssignment[]
-  auditLogs   AuditLog[]
+  // Single assignee
+  assignedUserId String?
+  assignedUser   User?     @relation("TaskAssignee", fields: [assignedUserId], references: [id], onDelete: SetNull)
+
+  // Subtasks (dedicated model)
+  subtasks       Subtask[]
+  auditLogs      AuditLog[]
 }
 
-// ── Task Assignment (many-to-many) ──
-model TaskAssignment {
-  id     String @id @default(cuid())
-  taskId String
-  userId String
+// ── Subtasks (Ghost Visibility) ──
+model Subtask {
+  id             String     @id @default(cuid())
+  title          String
+  status         TaskStatus @default(TODO)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
 
-  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Parent task
+  parentTaskId   String
+  parentTask     Task       @relation(fields: [parentTaskId], references: [id], onDelete: Cascade)
 
-  @@unique([taskId, userId])
+  // Single assignee (ghost visibility: only admin + this user can see)
+  assignedUserId String?
+  assignedUser   User?      @relation("SubtaskAssignee", fields: [assignedUserId], references: [id], onDelete: SetNull)
 }
 
 // ── Audit Log ──
